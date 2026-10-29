@@ -12,3 +12,5 @@
 
 # output directory
 /Data
+
+__pycache__
