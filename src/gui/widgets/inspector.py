@@ -67,7 +67,8 @@ class InspectorPanel(Panel):
         layout.addWidget(lang_row)
 
         # -------- Transcribe Accuracy --------
-        self.accuracy_combo = self._make_pill_combo(["Tiny", "Base", "Small", "Medium", "Large"])
+        self.accuracy_combo = self._make_pill_combo(["Tiny", "Base", "Small", "Medium", "Large", "Turbo"])
+        self.accuracy_combo.setCurrentText("Base")
         layout.addWidget(
             self._make_label_row("Transcription accuracy:", self.accuracy_combo)
         )
