@@ -2,7 +2,7 @@ from contextlib import ExitStack
 from pathlib import Path
 
 import av
-from av.error import FFmpegError
+from av.error import FFmpegError, InvalidDataError
 
 from core.settings import AUDIO_FORMAT, AUDIO_RATE
 from core.paths import PATHS
@@ -40,15 +40,20 @@ class AudioExtractorService:
                     rate=AUDIO_RATE,
                 )
 
-                for frame in input_container.decode(input_stream):
-                    for resampled in resampler.resample(frame):
+                def write(frames) -> None:
+                    for resampled in frames:
                         output_container.mux(output_stream.encode(resampled))
 
-                # Flush resampler
-                for resampled in resampler.resample(None):
-                    output_container.mux(output_stream.encode(resampled))
+                for packet in input_container.demux(input_stream):
+                    try:
+                        frames = packet.decode()
+                    except InvalidDataError:
+                        continue
+                    for frame in frames:
+                        if isinstance(frame, av.AudioFrame):
+                            write(resampler.resample(frame))
 
-                # Flush encoder
+                write(resampler.resample(None))
                 output_container.mux(output_stream.encode(None))
 
             return audio_path
