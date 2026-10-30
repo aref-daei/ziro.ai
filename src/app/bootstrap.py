@@ -21,6 +21,7 @@ LOADING_STEPS = [
 QLoggingCategory.setFilterRules("""
 qt.multimedia.*=false
 qt.multimedia.ffmpeg=false
+qt.qpa.wayland.textinput=false
 """)
 
 

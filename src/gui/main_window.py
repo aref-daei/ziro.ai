@@ -10,9 +10,7 @@ from PySide6.QtWidgets import (
 
 from core.app_checker import AppChecker
 from core.app_config import AppConfig
-from core.ffmpeg_locator import ensure_ffmpeg_available
 from core.paths import PATHS
-from workers.ffdownloader_worker import FFDownloader
 from workers.processing_worker import ProcessingWorker
 from .widgets import (
     TitleBar,
@@ -133,7 +131,6 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
 
         # Notification ========================================
         self.is_there_problems = (False, "")
-        self._ensure_ffmpeg()
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.app_checker.check_for_internet)
@@ -171,50 +168,13 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
         else:
             QMessageBox.information(self, "No Update Available", "No update available.")
 
-    def _ensure_ffmpeg(self) -> None:
-        # Cheap synchronous check first - no thread, no download, no
-        # notification needed if it's already there.
-        if ensure_ffmpeg_available():
-            return
-
-        self.notification.emit("Downloading FFmpeg... 0%")
-        self.is_there_problems = (True, "FFmpeg is still downloading, please wait")
-
-        self.ff_thread = QThread()
-        self.ff_downloader = FFDownloader()
-        self.ff_downloader.moveToThread(self.ff_thread)
-
-        self.ff_thread.started.connect(self.ff_downloader.run)
-        self.ff_downloader.progress.connect(self._on_ffmpeg_download_progress)
-        self.ff_downloader.finished.connect(self._on_ffmpeg_download_finished)
-
-        self.ff_downloader.finished.connect(self.ff_thread.quit)
-        self.ff_downloader.finished.connect(self.ff_downloader.deleteLater)
-
-        self.ff_thread.finished.connect(self.ff_thread.deleteLater)
-
-        self.ff_thread.start()
-
-    def _on_ffmpeg_download_progress(self, percent: int) -> None:
-        self.notification.emit(f"Downloading FFmpeg... {percent}%")
-
-    def _on_ffmpeg_download_finished(self, success: bool, message: str) -> None:
-        if success:
-            self.notification.emit("")
-            if "FFmpeg" in self.is_there_problems[1]:
-                self.is_there_problems = (False, "")
-        else:
-            self.notification.emit(f"⚠ {message}")
-            self.is_there_problems = (True, message)
-
     def _on_internet_checked(self, has_access: bool) -> None:
         if not has_access:
             self.notification.emit("No internet access")
             self.is_there_problems = (True, "No internet access")
         else:
-            if "FFmpeg" not in self.is_there_problems[1]:
-                self.notification.emit("")
-                self.is_there_problems = (False, "")
+            self.notification.emit("")
+            self.is_there_problems = (False, "")
 
     def _on_stop_requested(self) -> None:
         # request_stop() only sets a threading.Event - safe to call directly
@@ -229,26 +189,27 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
         if not selected_files:
             return
 
-        self.thread = QThread()
+        self.worker_thread = QThread()
         self.worker = ProcessingWorker(config, selected_files)
-        self.worker.moveToThread(self.thread)
+        self.worker.moveToThread(self.worker_thread)
 
         self.queue.start_queue(selected_files)
 
-        self.thread.started.connect(self.worker.run)
+        self.worker_thread.started.connect(self.worker.run)
 
         self.worker.process_started.connect(lambda: self.process_started.emit())
         self.worker.status.connect(lambda video_path, status: self.queue.set_status(video_path, status))
         self.worker.progress.connect(lambda video_path, progress: self.queue.set_progress(video_path, progress))
         self.worker.process_finished.connect(lambda: self.process_finished.emit())
 
-        self.worker.process_finished.connect(self.thread.quit)
+        self.worker.process_finished.connect(self.worker_thread.quit)
         self.worker.process_finished.connect(self.worker.deleteLater)
 
-        self.thread.finished.connect(self.thread.deleteLater)
-        self.thread.finished.connect(self._on_worker_finished)
+        self.worker_thread.finished.connect(self.worker_thread.deleteLater)
+        self.worker_thread.finished.connect(self._on_worker_finished)
 
-        self.thread.start()
+        self.worker_thread.start()
 
     def _on_worker_finished(self) -> None:
         self.worker = None
+        self.worker_thread = None
