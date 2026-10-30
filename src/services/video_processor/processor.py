@@ -1,15 +1,20 @@
+from contextlib import ExitStack
 from pathlib import Path
 
-import ffmpeg
+import av
+from av.error import FFmpegError
 
 from core.paths import PATHS
 
 
 class VideoProcessorService:
-    """Add subtitles to video with ffmpeg"""
+    """Add subtitles to video with PyAV"""
 
     def add_subtitles(
-        self, video_path: str, subtitle_paths: dict, output_name: str
+        self,
+        video_path: str,
+        subtitle_paths: dict,
+        output_name: str | None = None,
     ) -> Path:
         """
         Add subtitles to video (soft-sub)
@@ -29,37 +34,54 @@ class VideoProcessorService:
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
         try:
-            # Original video and audio
-            video = ffmpeg.input(video_path)
+            with ExitStack() as stack:
+                video_in = stack.enter_context(av.open(video_path))
+                output = stack.enter_context(
+                    av.open(str(output_path), mode="w", format="matroska")
+                )
 
-            # Add subtitles
-            subtitle_inputs = []
-            metadata = {}
+                # Copy video/audio streams without re-encoding
+                stream_map = {}
+                for stream in video_in.streams:
+                    if stream.type in ("video", "audio"):
+                        stream_map[stream.index] = output.add_stream_from_template(
+                            stream
+                        )
 
-            for i, (lang, sub_path) in enumerate(
-                reversed(list(subtitle_paths.items()))
-            ):
-                subtitle_inputs.append(ffmpeg.input(sub_path))
-                metadata[f"metadata:s:s:{i}"] = f"language={lang}"
-                # metadata[f'metadata:s:s:{i}'] = f'title={lang.upper()}'
+                # Add subtitle streams (all streams must be added before first mux)
+                subtitle_items = []
+                for lang, sub_path in reversed(list(subtitle_paths.items())):
+                    sub_in = stack.enter_context(av.open(sub_path))
+                    if not sub_in.streams.subtitles:
+                        raise RuntimeError(f"No subtitle stream found in {sub_path}")
 
-            # Combine all
-            inputs = [video] + subtitle_inputs
+                    in_stream = sub_in.streams.subtitles[0]
+                    out_stream = output.add_stream_from_template(in_stream)
+                    out_stream.metadata["language"] = lang
+                    out_stream.metadata["title"] = lang.upper()
 
-            output_args = {
-                "c:v": "copy",  # Copy video without re-encoding
-                "c:a": "copy",  # Copy audio without re-encoding
-                "c:s": "srt",  # Subtitle format
-                **metadata,  # Metadata
-            }
+                    subtitle_items.append((sub_in, in_stream, out_stream))
 
-            stream = ffmpeg.output(*inputs, str(output_path), **output_args)
+                # Mux subtitles first: they are tiny, and this prevents the
+                # muxer from buffering the whole video while waiting for them
+                for sub_in, in_stream, out_stream in subtitle_items:
+                    for packet in sub_in.demux(in_stream):
+                        if packet.dts is None:  # flush packet
+                            continue
+                        packet.stream = out_stream
+                        output.mux(packet)
 
-            # Execute command
-            ffmpeg.run(stream, overwrite_output=True, capture_stderr=True)
+                # Mux video/audio packets (stream copy)
+                for packet in video_in.demux(
+                    *[video_in.streams[i] for i in stream_map]
+                ):
+                    if packet.dts is None:  # flush packet
+                        continue
+                    packet.stream = stream_map[packet.stream.index]
+                    output.mux(packet)
 
             return output_path
 
-        except ffmpeg.Error as e:
-            error_message = e.stderr.decode() if e.stderr else str(e)
-            raise RuntimeError(f"Error adding subtitle: {error_message}")
+        except FFmpegError as e:
+            output_path.unlink(missing_ok=True)
+            raise RuntimeError(f"Error adding subtitle: {e}")
