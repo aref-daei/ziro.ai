@@ -23,12 +23,14 @@ class FasterWhisperTranscriber(Transcriber):
     def __init__(self, variant: Variant, device: str = "auto") -> None:
         model_dir = PATHS["models"] / "whisper"
         model_dir.mkdir(parents=True, exist_ok=True)
+        compute_type = {"cpu": "int8", "cuda": "float16", "auto": "float32"}
 
         try:
             self._model = WhisperModel(
                 variant.value,
                 device=device,
                 download_root=str(model_dir),
+                compute_type=compute_type.get(device, "float32"),
             )
 
         except URLError as e:
