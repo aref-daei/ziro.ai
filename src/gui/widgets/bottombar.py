@@ -1,16 +1,15 @@
-from __future__ import annotations
-
 from PySide6.QtCore import Qt, Signal, QUrl
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton, QMainWindow
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton
 
 from core.paths import PATHS
+from .rules import ProcessingWindow
 
 
 class BottomBar(QFrame):
     stop_requested = Signal()
 
-    def __init__(self, window: QMainWindow):
+    def __init__(self, window: ProcessingWindow):
         super().__init__()
 
         self.setFixedHeight(50)

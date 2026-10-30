@@ -1,7 +1,5 @@
-from __future__ import annotations
-
 import qtawesome as qta
-import torch
+import ctranslate2
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
@@ -12,11 +10,12 @@ from PySide6.QtWidgets import (
     QComboBox,
     QLineEdit,
     QPushButton,
-    QSizePolicy, QMainWindow,
+    QSizePolicy,
 )
 
 from core.app_config import AppConfig
 from .panel import Panel
+from .rules import ProcessingWindow
 
 # LANGUAGES: dict {"Language": ("lang_code", is_rtl: True/False)}
 LANGUAGES = {
@@ -30,14 +29,14 @@ LANGUAGES = {
     "Bengali": ("bn", False),
     "Portuguese": ("pt", False),
     "Russian": ("ru", False),
-    "Japanese": ("ja", False)
+    "Japanese": ("ja", False),
 }
 
 
 class InspectorPanel(Panel):
     start_processing = Signal(AppConfig)
 
-    def __init__(self, window: QMainWindow, title: str, min_width: int = None, max_width: int = None):
+    def __init__(self, window: ProcessingWindow, title: str, min_width: int | None = None, max_width: int | None = None):
         Panel.__init__(self, min_width, max_width)
 
         self._window = window
@@ -179,7 +178,7 @@ class InspectorPanel(Panel):
                 self.translation_combo.currentText().lower().split()[0],
                 self.deepl_key_edit.text(),
             ),
-            "cuda" if torch.cuda.is_available() else "cpu",
+            "cuda" if ctranslate2.get_cuda_device_count() > 0 else "cpu",
             self.subtitle_toggle.isChecked(),
         )
 

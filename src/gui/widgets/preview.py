@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import qtawesome as qta
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
@@ -24,7 +22,7 @@ def _format_ms(ms: int) -> str:
 
 
 class PreviewPanel(Panel):
-    def __init__(self, title: str, min_width: int = None, max_width: int = None):
+    def __init__(self, title: str, min_width: int | None = None, max_width: int | None = None):
         Panel.__init__(self, min_width, max_width)
 
         layout = QVBoxLayout(self)

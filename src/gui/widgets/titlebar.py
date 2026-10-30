@@ -1,7 +1,5 @@
-from __future__ import annotations
-
 import qtawesome as qta
-import torch
+import ctranslate2
 from PySide6.QtCore import Qt, QPoint, Signal
 from PySide6.QtGui import QMouseEvent, QPixmap
 from PySide6.QtWidgets import (
@@ -77,7 +75,7 @@ class TitleBar(QFrame):
 
         self.device_label = QLabel()
         self.device_label.setObjectName("DeviceLabel")
-        self.device_label.setText("Device: " + ("CUDA" if torch.cuda.is_available() else "CPU"))
+        self.device_label.setText("Device: " + ("CUDA" if ctranslate2.get_cuda_device_count() > 0 else "CPU"))
 
         self.min_btn = QPushButton()
         self.min_btn.setObjectName("MinButton")

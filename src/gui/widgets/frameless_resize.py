@@ -1,11 +1,16 @@
-from __future__ import annotations
+from typing import TYPE_CHECKING
 
-from PySide6.QtCore import Qt, QEvent
+from PySide6.QtCore import Qt, QEvent, QObject
 from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import QApplication, QWidget
 
+if TYPE_CHECKING:
+    _MixinBase = QWidget
+else:
+    _MixinBase = object
 
-class FramelessResizeMixin:
+
+class FramelessResizeMixin(_MixinBase):
 
     _RESIZE_BORDER = 6
 
@@ -21,7 +26,9 @@ class FramelessResizeMixin:
     }
 
     def enable_frameless_resize(self) -> None:
-        QApplication.instance().installEventFilter(self)
+        app = QApplication.instance()
+        if app is not None:
+            app.installEventFilter(self)
         self._enable_mouse_tracking_recursive(self)
 
     # -------------------------------------------------------------- Auxiliary
@@ -82,9 +89,9 @@ class FramelessResizeMixin:
 
         return window_handle.startSystemResize(edges)
 
-    # -------------------------------------------------------- event filter
+    # -------------------------------------------------------- Event filter
 
-    def eventFilter(self, watched, event) -> bool:
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
         if self.isActiveWindow():
             if event.type() == QEvent.Type.MouseMove:
                 self._update_resize_cursor()
