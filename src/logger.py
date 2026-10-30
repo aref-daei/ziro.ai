@@ -9,14 +9,14 @@ def _build_logger(name: str) -> logging.Logger:
     """Create and configure the underlying logger instance."""
     logger = logging.getLogger(name)
 
-    if not DEBUG:
-        logger.disabled = True
-        return logger
+    # if not DEBUG:
+    #     logger.disabled = True
+    #     return logger
 
     if logger.handlers:
         return logger
 
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.DEBUG if DEBUG else logging.ERROR)
     logger.propagate = False
 
     log_file = PATHS["logs"] / f"log_{datetime.now().strftime('%Y%m%d')}.log"
