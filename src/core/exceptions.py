@@ -6,3 +6,6 @@ class TranscriptionError(RuntimeError):
 
 class TranslationError(RuntimeError):
     pass
+
+class RegistryError(RuntimeError):
+    pass

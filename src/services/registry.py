@@ -1,4 +1,5 @@
 from core.app_config import AppConfig
+from core.exceptions import RegistryError
 from .audio_extractor import AudioExtractorService
 from .subtitle_generator import SubtitleGeneratorService
 from .transcriber import TranscriberService
@@ -15,7 +16,7 @@ class ServiceRegistry:
     def audio_extractor(self) -> AudioExtractorService:
         return AudioExtractorService()
 
-    def transcriber(self) -> TranscriberService | None:
+    def transcriber(self) -> TranscriberService:
         if self.config.transcriber[0] == "whisper":
             provider = FasterWhisperTranscriber(
                 FasterWhisperTranscriber.Variant[self.config.transcriber[1].upper()],
@@ -24,12 +25,12 @@ class ServiceRegistry:
             return TranscriberService(provider)
 
         else:
-            return None
+            raise RegistryError("Transcriber config value has not been set")
 
     def subtitle_generator(self):
         return SubtitleGeneratorService()
 
-    def translate(self) -> TranslatorService | None:
+    def translate(self) -> TranslatorService:
         if self.config.translator[0] == "google":
             provider = GoogleTranslator()
             return TranslatorService(provider)
@@ -39,7 +40,7 @@ class ServiceRegistry:
             return TranslatorService(provider)
 
         else:
-            return None
+            raise RegistryError("Translator config value has not been set")
 
     def video_processor(self):
         return VideoProcessorService()
