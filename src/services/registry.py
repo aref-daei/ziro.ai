@@ -2,7 +2,7 @@ from core.app_config import AppConfig
 from .audio_extractor import AudioExtractorService
 from .subtitle_generator import SubtitleGeneratorService
 from .transcriber import TranscriberService
-from .transcriber.providers import WhisperTranscriber
+from .transcriber.providers import FasterWhisperTranscriber
 from .translator import TranslatorService
 from .translator.providers import GoogleTranslator, DeepLTranslator
 from .video_processor import VideoProcessorService
@@ -17,8 +17,8 @@ class ServiceRegistry:
 
     def transcriber(self) -> TranscriberService | None:
         if self.config.transcriber[0] == "whisper":
-            provider = WhisperTranscriber(
-                WhisperTranscriber.Variant[self.config.transcriber[1].upper()],
+            provider = FasterWhisperTranscriber(
+                FasterWhisperTranscriber.Variant[self.config.transcriber[1].upper()],
                 self.config.device,
             )
             return TranscriberService(provider)
