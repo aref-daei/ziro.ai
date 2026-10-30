@@ -33,7 +33,6 @@ def _get_app_paths():
         "app_data": app_data,
         "config": app_data / "config",
         "models": app_data / "models",
-        "ffmpeg": app_data / "ffmpeg",
         "logs": app_data / "logs",
         "temp": app_data / "temp",
         "output": output,
