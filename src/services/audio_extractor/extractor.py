@@ -4,17 +4,17 @@ from pathlib import Path
 import av
 from av.error import FFmpegError, InvalidDataError
 
-from core.settings import AUDIO_FORMAT, AUDIO_RATE
+from core.settings import AUDIO_RATE
 from core.paths import PATHS
 
 
 class AudioExtractorService:
     """Extract audio from video with PyAV"""
 
-    def extract(self, video_path: str) -> str:
-        """Extract audio from video"""
-        audio_path = PATHS["temp"] / f"{Path(video_path).stem}_audio.{AUDIO_FORMAT}"
-        audio_path = str(audio_path)
+    def extract(self, video_path: str, out_dir: Path | None = None) -> str:
+        """Extract audio from video into `out_dir` (default: the temp folder)."""
+        out_dir = Path(out_dir) if out_dir is not None else PATHS["temp"]
+        audio_path = str(out_dir / f"{Path(video_path).stem}_audio.wav")
 
         try:
             with ExitStack() as stack:
