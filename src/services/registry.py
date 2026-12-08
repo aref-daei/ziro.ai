@@ -18,10 +18,15 @@ class ServiceRegistry:
 
     def transcriber(self) -> TranscriberService:
         if self.config.transcriber[0] == "whisper":
-            provider = FasterWhisperTranscriber(
-                FasterWhisperTranscriber.Variant[self.config.transcriber[1].upper()],
-                self.config.device,
-            )
+            try:
+                variant = FasterWhisperTranscriber.Variant[
+                    self.config.transcriber[1].upper()
+                ]
+            except KeyError:
+                raise RegistryError(
+                    f"Unknown Whisper model: {self.config.transcriber[1]!r}"
+                ) from None
+            provider = FasterWhisperTranscriber(variant, self.config.device)
             return TranscriberService(provider)
 
         else:
