@@ -1,17 +1,17 @@
 class NetworkError(RuntimeError):
-    pass
+    """Raised when a network operation fails."""
 
 
 class TranscriptionError(RuntimeError):
-    pass
+    """Raised when audio transcription fails."""
 
 
 class TranslationError(RuntimeError):
-    pass
+    """Raised when text translation fails."""
 
 
 class RegistryError(RuntimeError):
-    pass
+    """Raised when a service registry configuration is missing or invalid."""
 
 
 class OperationCancelled(Exception):
