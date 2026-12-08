@@ -4,6 +4,7 @@ from pathlib import Path
 import av
 from av.error import FFmpegError
 
+from core.languages import iso639_2, language_name
 from core.paths import PATHS
 
 
@@ -21,7 +22,9 @@ class VideoProcessorService:
 
         Args:
             video_path: path to the original video
-            subtitle_paths: dictionary {'eng': 'path/to/en.srt', 'per': 'path/to/fa.srt'}
+            subtitle_paths: dictionary {'en': 'path/to/en.srt', 'fa': 'path/to/fa.srt'}
+                (two-letter language codes; they are written to the file as
+                ISO 639-2 codes with a readable title)
             output_name: output file name
 
         Returns:
@@ -57,8 +60,8 @@ class VideoProcessorService:
 
                     in_stream = sub_in.streams.subtitles[0]
                     out_stream = output.add_stream_from_template(in_stream)
-                    out_stream.metadata["language"] = lang
-                    out_stream.metadata["title"] = lang.upper()
+                    out_stream.metadata["language"] = iso639_2(lang)
+                    out_stream.metadata["title"] = language_name(lang)
 
                     subtitle_items.append((sub_in, in_stream, out_stream))
 
