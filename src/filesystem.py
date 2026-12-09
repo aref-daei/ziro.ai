@@ -36,7 +36,7 @@ class FileHandler:
         if size_bytes == 0:
             return "0 B"
 
-        units = ['B', 'KB', 'MB', 'GB', 'TB']
+        units = ["B", "KB", "MB", "GB", "TB"]
         unit_index = 0
         size = float(size_bytes)
 
@@ -66,6 +66,17 @@ class FileHandler:
         return deleted_count
 
     @staticmethod
+    def unique_base(directory: str | Path, base: str, suffixes: list[str]) -> str:
+        """Return `base` (or `base (1)`, `base (2)`, ...) such that none of
+        `base + suffix` exists in `directory`, so outputs are never overwritten."""
+        directory = Path(directory)
+        candidate, n = base, 0
+        while any((directory / f"{candidate}{s}").exists() for s in suffixes):
+            n += 1
+            candidate = f"{base} ({n})"
+        return candidate
+
+    @staticmethod
     def ensure_directory(path: str | Path) -> Path:
         """Ensure directory exists, create if it doesn't"""
         path_obj = Path(path)
@@ -78,14 +89,14 @@ class FileHandler:
         # Remove illegal characters
         invalid_chars = '<>:"/\\|?*'
         for char in invalid_chars:
-            filename = filename.replace(char, '_')
+            filename = filename.replace(char, "_")
 
         # Remove leading/trailing spaces and dots
-        filename = filename.strip('. ')
+        filename = filename.strip(". ")
 
         # Ensure filename is not empty
         if not filename:
-            filename = 'unnamed_file'
+            filename = "unnamed_file"
 
         return filename
 
