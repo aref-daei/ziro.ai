@@ -14,7 +14,7 @@ author = "Aref Daei"
 # -----------------------------
 datas = []
 datas += [("src/assets", "assets")]
-datas += collect_data_files("whisper")
+datas += collect_data_files("faster_whisper")
 
 # -----------------------------
 # Excludes
