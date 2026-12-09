@@ -4,15 +4,15 @@ import qtawesome as qta
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QIcon, QMouseEvent
 from PySide6.QtWidgets import (
-    QVBoxLayout,
+    QFileDialog,
+    QFrame,
     QHBoxLayout,
     QLabel,
-    QFrame,
     QPushButton,
-    QFileDialog,
     QScrollArea,
-    QWidget,
     QSizePolicy,
+    QVBoxLayout,
+    QWidget,
 )
 
 from .panel import Panel
@@ -34,7 +34,7 @@ class FileRow(QFrame):
 
         self.file_path = file_path
 
-        self.setObjectName("InspectorRow")
+        self.setObjectName("FileRow")
         self.setCursor(Qt.CursorShape.PointingHandCursor)
 
         layout = QHBoxLayout(self)
@@ -51,7 +51,7 @@ class FileRow(QFrame):
         self._update_icon(self.select_toggle.isChecked())
 
         self.name_label = QLabel(os.path.basename(file_path))
-        self.name_label.setObjectName("InspectorLabel")
+        self.name_label.setObjectName("FileName")
         self.name_label.setToolTip(file_path)
         self.name_label.setSizePolicy(
             QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
@@ -144,6 +144,8 @@ class SidebarPanel(Panel):
             self.add_file(file_path)
 
     def add_file(self, file_path: str) -> None:
+        if file_path in self.all_files():  # the same video twice makes no sense
+            return
         row = FileRow(file_path)
         row.remove_btn.clicked.connect(lambda: self._remove_file(row))
         row.preview_requested.connect(lambda: self._activate_row(row))
