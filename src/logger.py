@@ -17,7 +17,7 @@ def _build_logger(name: str) -> logging.Logger:
     if logger.handlers:
         return logger
 
-    logger.setLevel(logging.DEBUG if DEBUG else logging.INFO)
+    logger.setLevel(logging.DEBUG if DEBUG else logging.ERROR)
     logger.propagate = False
 
     log_file = PATHS["logs"] / f"log_{datetime.now().strftime('%Y%m%d')}.log"
