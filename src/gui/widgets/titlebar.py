@@ -1,19 +1,25 @@
-import qtawesome as qta
 import ctranslate2
-from PySide6.QtCore import Qt, QPoint, Signal
+import qtawesome as qta
+from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QMouseEvent, QPixmap
 from PySide6.QtWidgets import (
+    QFileDialog,
+    QFrame,
     QHBoxLayout,
     QLabel,
-    QPushButton,
-    QFrame,
-    QWidget,
     QMenu,
-    QFileDialog,
-    QMessageBox, QLayout,
+    QMessageBox,
+    QPushButton,
+    QWidget,
 )
 
-from core.constants import PROJECT_NAME, PROJECT_DESCRIPTION, PROJECT_VERSION, PROJECT_LICENSE, PROJECT_URL
+from core.constants import (
+    PROJECT_DESCRIPTION,
+    PROJECT_LICENSE,
+    PROJECT_NAME,
+    PROJECT_URL,
+    PROJECT_VERSION,
+)
 from core.paths import PATHS
 
 ICONS_COLOR = "#F0F2F0"
@@ -167,10 +173,13 @@ class TitleBar(QFrame):
     def toggle_maximize(self) -> None:
         if self._window.isMaximized():
             self._window.showNormal()
-            self.max_btn.setIcon(qta.icon("mdi6.window-maximize", color=ICONS_COLOR))
         else:
             self._window.showMaximized()
-            self.max_btn.setIcon(qta.icon("mdi6.window-restore", color=ICONS_COLOR))
+        self.sync_maximize_icon()
+
+    def sync_maximize_icon(self) -> None:
+        name = "mdi6.window-restore" if self._window.isMaximized() else "mdi6.window-maximize"
+        self.max_btn.setIcon(qta.icon(name, color=ICONS_COLOR))
 
     # -------------------------------------------------- Moving with the mouse
 
