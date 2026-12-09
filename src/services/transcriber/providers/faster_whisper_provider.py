@@ -1,12 +1,24 @@
+from collections.abc import Callable
 from enum import Enum
-from urllib.error import URLError
 
 from faster_whisper import WhisperModel
 
-from core.exceptions import ConnectionError, TranscriptionError
+from core.exceptions import NetworkError, OperationCancelled, TranscriptionError
 from core.paths import PATHS
 
 from ..interfaces import Transcriber
+
+
+def _is_network_error(exc: BaseException) -> bool:
+    """huggingface_hub raises different exception types depending on its
+    version (requests/httpx/own errors), so match by class name."""
+    markers = ("ConnectionError", "ConnectError", "Timeout", "LocalEntryNotFound",
+               "TransportError", "OfflineModeIsEnabled")
+    while exc is not None:
+        if any(m in c.__name__ for c in type(exc).__mro__ for m in markers):
+            return True
+        exc = exc.__cause__ or exc.__context__
+    return False
 
 
 class FasterWhisperTranscriber(Transcriber):
@@ -33,23 +45,48 @@ class FasterWhisperTranscriber(Transcriber):
                 compute_type=compute_type.get(device, "float32"),
             )
 
-        except URLError as e:
-            raise ConnectionError(f"{e}") from e
-
         except Exception as e:
+            if _is_network_error(e):
+                raise NetworkError(f"Could not download the Whisper model: {e}") from e
             raise TranscriptionError(
                 f"Whisper model loading failed with error: {e}"
             ) from e
 
-    def transcribe(self, audio_path: str, language: str | None) -> dict:
+    def transcribe(
+        self,
+        audio_path: str,
+        language: str | None,
+        on_progress: Callable[[float], None] | None = None,
+        should_stop: Callable[[], bool] | None = None,
+    ) -> dict:
         try:
-            segments, info = self._model.transcribe(
+            segments_iter, info = self._model.transcribe(
                 audio=audio_path,
                 task="translate",
                 word_timestamps=False,
                 language=language,
+                # Skip silence/music: far fewer hallucinated subtitles
+                vad_filter=True,
+                condition_on_previous_text=False,
             )
-            return {"segments": list(segments), "info": info}
+
+            # faster-whisper decodes lazily: iterating here (instead of
+            # list(...)) lets us report progress and honour Stop.
+            segments = []
+            duration = info.duration or 0.0
+            for segment in segments_iter:
+                if should_stop and should_stop():
+                    raise OperationCancelled()
+                segments.append(segment)
+                if on_progress and duration > 0:
+                    on_progress(min(segment.end / duration, 1.0))
+
+            if on_progress:
+                on_progress(1.0)
+            return {"segments": segments, "info": info}
+
+        except OperationCancelled:
+            raise
 
         except Exception as e:
             raise TranscriptionError(f"Transcription failed with error: {e}") from e
