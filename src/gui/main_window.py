@@ -1,25 +1,30 @@
 from pathlib import Path
 
-from PySide6.QtCore import Qt, Signal, QThread, QTimer
+from PySide6.QtCore import QEvent, Qt, QThread, QTimer, Signal
+from PySide6.QtGui import QCloseEvent
+from PySide6.QtNetwork import QNetworkInformation
 from PySide6.QtWidgets import (
     QMainWindow,
-    QWidget,
+    QMessageBox,
+    QSplitter,
     QVBoxLayout,
-    QSplitter, QMessageBox,
+    QWidget,
 )
 
 from core.app_checker import AppChecker
 from core.app_config import AppConfig
 from core.paths import PATHS
+from logger import Logger
 from workers.processing_worker import ProcessingWorker
+
 from .widgets import (
-    TitleBar,
+    BottomBar,
     FramelessResizeMixin,
-    SidebarPanel,
-    PreviewPanel,
     InspectorPanel,
+    PreviewPanel,
     QueuePanel,
-    BottomBar
+    SidebarPanel,
+    TitleBar,
 )
 
 
@@ -33,6 +38,8 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
 
         self.setWindowTitle("Ziro.ai")
         self.resize(1280, 720)
+        self.setMinimumSize(1000, 600)
+        self.logger = Logger()
         self.setWindowFlag(Qt.WindowType.FramelessWindowHint)
 
         # =====================================================
@@ -50,7 +57,7 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
         # Title Bar
         # =====================================================
 
-        title_bar = TitleBar(self)
+        self.title_bar = title_bar = TitleBar(self)
         root_layout.addWidget(title_bar)
 
         # =====================================================
@@ -106,7 +113,9 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
 
         self.app_checker = AppChecker()
 
-        title_bar.open_file_requested.connect(lambda paths: [sidebar.add_file(p) for p in paths])
+        title_bar.open_file_requested.connect(
+            lambda paths: [sidebar.add_file(p) for p in paths]
+        )
 
         VIDEO_EXTENSIONS = (".mp4", ".mkv", ".mov", ".avi", ".webm", ".flv", ".wmv")
         title_bar.open_folder_requested.connect(
@@ -119,7 +128,6 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
         self.app_checker.update_checked.connect(self._on_update_checked)
 
         self.app_checker.internet_checked.connect(self._on_internet_checked)
-
         sidebar.file_selected.connect(preview.load_video)
 
         inspector.start_processing.connect(
@@ -127,14 +135,14 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
         )
 
         self.worker = None
+        self.worker_thread = None
+        self._errors: list[tuple[str, str, str]] = []
+        self._closing = False
         self.bottom.stop_requested.connect(self._on_stop_requested)
 
         # Notification ========================================
-        self.is_there_problems = (False, "")
-
-        self.timer = QTimer(self)
-        self.timer.timeout.connect(self.app_checker.check_for_internet)
-        self.timer.start(1000)
+        self._offline = False
+        self._setup_connectivity()
 
         # =====================================================
         # Apply StyleCheat & Frameless Resize
@@ -149,7 +157,7 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
             return
 
         style_sheets = []
-        for stylesheet_path in theme_dir.glob("*.qss"):
+        for stylesheet_path in sorted(theme_dir.glob("*.qss")):
             with open(stylesheet_path, encoding="utf-8") as f:
                 style_sheets.append(f.read())
 
@@ -168,13 +176,40 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
         else:
             QMessageBox.information(self, "No Update Available", "No update available.")
 
-    def _on_internet_checked(self, has_access: bool) -> None:
-        if not has_access:
-            self.notification.emit("No internet access")
-            self.is_there_problems = (True, "No internet access")
+    # ------------------------------------------------------- connectivity
+
+    def _setup_connectivity(self) -> None:
+        """Track connectivity without polling a third-party site every second."""
+        self._net_info = None
+        self.timer = None
+        if QNetworkInformation.loadDefaultBackend():
+            self._net_info = QNetworkInformation.instance()
+            self._net_info.reachabilityChanged.connect(self._on_reachability_changed)
+            self._on_reachability_changed(self._net_info.reachability())
         else:
-            self.notification.emit("")
-            self.is_there_problems = (False, "")
+            # No OS backend available: fall back to a slow poll.
+            self.timer = QTimer(self)
+            self.timer.timeout.connect(self.app_checker.check_for_internet)
+            self.timer.start(30_000)
+
+    def _on_reachability_changed(self, reachability) -> None:
+        R = QNetworkInformation.Reachability
+        self._on_internet_checked(reachability not in (R.Disconnected, R.Local))
+
+    def _on_internet_checked(self, has_access: bool) -> None:
+        self._offline = not has_access
+        self.notification.emit("" if has_access else "No internet access")
+
+    def _on_update_checked(self, has_update: bool) -> None:
+        if has_update:
+            QMessageBox.information(self, "Update Available", "A new version is available!")
+        else:
+            QMessageBox.information(self, "No Update Available", "No update available.")
+
+    # ------------------------------------------------------------ processing
+
+    def _is_processing(self) -> bool:
+        return self.worker_thread is not None
 
     def _on_stop_requested(self) -> None:
         # request_stop() only sets a threading.Event - safe to call directly
@@ -182,25 +217,43 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
         if self.worker is not None:
             self.worker.request_stop()
 
+    def _validate_config(self, config: AppConfig) -> str | None:
+        """Return a message if processing cannot start, else None. Checks
+        everything we can know up-front, before any expensive work."""
+        needs_translation = config.target_language[0] != "en"
+        if needs_translation:
+            if self._offline:
+                return "Translation needs an internet connection, but you appear to be offline."
+            if config.translator[0] == "deepl" and not config.translator[1].strip():
+                return "Enter your DeepL authentication key, or choose another translation model."
+        return None
+
     def _on_start_processing(self, config: AppConfig, selected_files: list[str]) -> None:
-        if self.is_there_problems[0]:
-            QMessageBox.information(self, "There is a Problem!", self.is_there_problems[1] + ".")
-            return
-        if not selected_files:
+        if self._is_processing() or not selected_files:
             return
 
+        problem = self._validate_config(config)
+        if problem:
+            QMessageBox.information(self, "There is a Problem!", problem)
+            return
+
+        self._errors.clear()
         self.worker_thread = QThread()
         self.worker = ProcessingWorker(config, selected_files)
         self.worker.moveToThread(self.worker_thread)
 
         self.queue.start_queue(selected_files)
 
+        # NOTE: connect to bound methods / signals, never to lambdas.
+        # A lambda has no receiver object, so Qt runs it in the *emitting*
+        # (worker) thread - touching widgets from there is undefined behaviour.
         self.worker_thread.started.connect(self.worker.run)
 
-        self.worker.process_started.connect(lambda: self.process_started.emit())
-        self.worker.status.connect(lambda video_path, status: self.queue.set_status(video_path, status))
-        self.worker.progress.connect(lambda video_path, progress: self.queue.set_progress(video_path, progress))
-        self.worker.process_finished.connect(lambda: self.process_finished.emit())
+        self.worker.process_started.connect(self.process_started)
+        self.worker.status.connect(self.queue.set_status)
+        self.worker.progress.connect(self.queue.set_progress)
+        self.worker.error.connect(self._on_worker_error)
+        self.worker.process_finished.connect(self._on_process_finished)
 
         self.worker.process_finished.connect(self.worker_thread.quit)
         self.worker.process_finished.connect(self.worker.deleteLater)
@@ -210,6 +263,59 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
 
         self.worker_thread.start()
 
+    def _on_worker_error(self, video_path: str, title: str, message: str) -> None:
+        self.queue.set_error(video_path, f"{title}\n{message}")
+        self._errors.append((Path(video_path).name, title, message))
+
+    def _on_process_finished(self) -> None:
+        self.process_finished.emit()
+        if self._errors and not self._closing:
+            shown = self._errors[:3]
+            lines = [f"{name}: {title}" for name, title, _ in shown]
+            if len(self._errors) > len(shown):
+                lines.append(f"... and {len(self._errors) - len(shown)} more")
+            first = self._errors[0]
+            QMessageBox.warning(
+                self,
+                "Some files failed",
+                "\n".join(lines) + f"\n\n{first[2]}\n\n"
+                "Hover over a failed item in the queue for details.",
+            )
+        self._errors.clear()
+
     def _on_worker_finished(self) -> None:
         self.worker = None
         self.worker_thread = None
+
+    # ----------------------------------------------------------- window events
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        """Never destroy a running QThread: ask, stop the worker, and wait."""
+        if self._is_processing():
+            answer = QMessageBox.question(
+                self,
+                "Processing in progress",
+                "Subtitles are still being generated. Stop and quit?",
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                event.ignore()
+                return
+
+            self._closing = True
+            if self.worker is not None:
+                self.worker.request_stop()
+            thread = self.worker_thread
+            if thread is not None and not thread.wait(15_000):
+                # Last resort, e.g. stuck while loading/muxing (not cancellable).
+                self.logger.error("Worker did not stop in time; terminating it.")
+                thread.terminate()
+                thread.wait()
+
+        event.accept()
+
+    def changeEvent(self, event: QEvent) -> None:
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.WindowStateChange:
+            # Keep the maximize/restore icon right when the state is changed
+            # by Win+Up, snapping, double-click, etc.
+            self.title_bar.sync_maximize_icon()
