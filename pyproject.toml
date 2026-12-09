@@ -16,4 +16,10 @@ dependencies = [
     "pytest>=9.2.0",
     "ruff>=0.17.3",
     "av>=14,<17",
+    "pyyaml>=6.0",
+    "packaging>=24.0",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
