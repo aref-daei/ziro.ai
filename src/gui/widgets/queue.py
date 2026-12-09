@@ -3,16 +3,17 @@ import os
 import qtawesome as qta
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QVBoxLayout,
+    QFrame,
     QHBoxLayout,
     QLabel,
-    QFrame,
     QProgressBar,
     QScrollArea,
+    QVBoxLayout,
     QWidget,
 )
 
 from core.queue_status import QueueStatus
+
 from .panel import Panel
 
 
@@ -25,8 +26,7 @@ class QueueRow(QFrame):
         self.file_path = file_path
         self._status = QueueStatus.QUEUED
 
-        # Same row background as InspectorPanel/SidebarPanel for a consistent look
-        self.setObjectName("InspectorRow")
+        self.setObjectName("QueueRow")
         self.setFixedWidth(200)
 
         layout = QVBoxLayout(self)
@@ -34,7 +34,7 @@ class QueueRow(QFrame):
         layout.setSpacing(6)
 
         self.name_label = QLabel()
-        self.name_label.setObjectName("InspectorLabel")
+        self.name_label.setObjectName("QueueName")
         self.name_label.setToolTip(file_path)
         self._set_elided_name(os.path.basename(file_path))
 
@@ -76,6 +76,11 @@ class QueueRow(QFrame):
         self.progress_bar.setValue(percent)
         if self._status == QueueStatus.PROCESSING:
             self.status_text.setText(f"Processing {percent}%")
+
+    def set_error(self, message: str) -> None:
+        """Explain a failure: shown as a tooltip on the status area."""
+        for widget in (self.status_icon, self.status_text):
+            widget.setToolTip(message)
 
     def set_status(self, status: QueueStatus) -> None:
         self._status = status
@@ -159,6 +164,12 @@ class QueuePanel(Panel):
         row = self._rows.get(file_path)
         if row is not None:
             row.set_progress(percent)
+
+    def set_error(self, file_path: str, message: str) -> None:
+        """Attach the failure reason to one file's card."""
+        row = self._rows.get(file_path)
+        if row is not None:
+            row.set_error(message)
 
     def set_status(self, file_path: str, status: QueueStatus) -> None:
         """Move one file to a new status (queued/processing/done/failed)."""
