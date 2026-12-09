@@ -150,7 +150,7 @@ class InspectorPanel(Panel):
     def _update_checkbox_icon(self, checked: bool):
         if checked:
             self.subtitle_toggle.setIcon(
-                qta.icon("mdi6.check-bold", color="#f0f2f0")
+                qta.icon("mdi6.check-bold", color="#0b0b0c")
             )
         else:
             self.subtitle_toggle.setIcon(QIcon())

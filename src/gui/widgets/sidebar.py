@@ -59,7 +59,7 @@ class FileRow(QFrame):
 
         self.remove_btn = QPushButton()
         self.remove_btn.setObjectName("FileRemoveButton")
-        self.remove_btn.setIcon(qta.icon("mdi6.close", color="#dddddd"))
+        self.remove_btn.setIcon(qta.icon("mdi6.close", color="#b6b6b7"))
         self.remove_btn.setFixedSize(20, 20)
         self.remove_btn.setCursor(Qt.CursorShape.PointingHandCursor)
 
@@ -84,7 +84,7 @@ class FileRow(QFrame):
 
     def _update_icon(self, checked: bool) -> None:
         if checked:
-            self.select_toggle.setIcon(qta.icon("mdi6.check-bold", color="#f0f2f0"))
+            self.select_toggle.setIcon(qta.icon("mdi6.check-bold", color="#0b0b0c"))
         else:
             self.select_toggle.setIcon(QIcon())
 

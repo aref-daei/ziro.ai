@@ -86,19 +86,15 @@ class QueueRow(QFrame):
         self._status = status
 
         icon_by_status = {
-            QueueStatus.QUEUED: ("mdi6.clock-outline", "#999999", "Queued"),
+            QueueStatus.QUEUED: ("mdi6.clock-outline", "#797979", "Queued"),
             QueueStatus.PROCESSING: (
                 "mdi6.progress-clock",
-                "#54C750",
+                "#c6f432",
                 f"Processing {self.progress_bar.value()}%",
             ),
-            QueueStatus.DONE: ("mdi6.check-circle", "#54C750", "Done"),
-            QueueStatus.FAILED: ("mdi6.alert-circle", "#e05c5c", "Failed"),
-            QueueStatus.CANCELLED: (
-                "mdi6.cancel",
-                "#F0AD4E",
-                "Cancelled",
-            ),
+            QueueStatus.DONE: ("mdi6.check-circle", "#ffffff", "Done"),
+            QueueStatus.FAILED: ("mdi6.alert-circle", "#ff6b63", "Failed"),
+            QueueStatus.CANCELLED: ("mdi6.cancel", "#b6b6b7", "Cancelled"),
         }
         icon_name, color, text = icon_by_status[status]
 

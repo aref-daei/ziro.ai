@@ -22,7 +22,7 @@ from core.constants import (
 )
 from core.paths import PATHS
 
-ICONS_COLOR = "#F0F2F0"
+ICONS_COLOR = "#ffffff"
 VIDEO_FILE_FILTER = "Video Files (*.mp4 *.mkv *.mov *.avi *.webm *.flv *.wmv)"
 
 
@@ -161,7 +161,8 @@ class TitleBar(QFrame):
                 <p>Licensed under {PROJECT_LICENSE}</p>
                 <p>
                     <b>Source Code</b><br>
-                    <a href="https://{PROJECT_URL}">{PROJECT_URL}</a>
+                    <a href="https://{PROJECT_URL}" style="color:#c6f432">{PROJECT_URL}
+                    </a>
                 </p>
             </div>
         """)

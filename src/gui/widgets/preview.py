@@ -105,7 +105,7 @@ class PreviewPanel(Panel):
 
     def _set_play_icon(self, playing: bool) -> None:
         icon_name = "mdi6.pause" if playing else "mdi6.play"
-        self.play_btn.setIcon(qta.icon(icon_name, color="#f0f2f0"))
+        self.play_btn.setIcon(qta.icon(icon_name, color="#0b0b0c"))
 
     # ------------------------------------------------------------ slider/time sync
 
