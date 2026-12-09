@@ -16,7 +16,15 @@ QPushButton:hover {
     background: #6FD96C;
 }
 QPushButton:disabled {
-    background-color: #58AD55;
+    background-color: #2F362F;
+    color: #6F756F;
+}
+
+QToolTip {
+    background-color: #2a2a2a;
+    color: #eeeeee;
+    border: 1px solid #3a3a3a;
+    padding: 4px 6px;
 }
 
 QSplitter::handle {

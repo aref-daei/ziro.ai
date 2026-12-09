@@ -1,9 +1,9 @@
-QFrame#InspectorRow {
+QFrame#QueueRow {
     background-color: #3E3F3E;
     border-radius: 10px;
 }
 
-#InspectorLabel {
+#QueueName {
     color: #dddddd;
     font-size: 12px;
     font-weight: 600;

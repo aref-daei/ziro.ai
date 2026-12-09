@@ -1,6 +1,18 @@
+/* Stop is a destructive action: red, and visibly dimmed when disabled */
 #Stop {
+    background: #D9534F;
+    color: #ffffff;
     padding-right: 60px;
     padding-left: 60px;
+}
+
+#Stop:hover {
+    background: #E56B67;
+}
+
+#Stop:disabled {
+    background: #3A2A2A;
+    color: #6F756F;
 }
 
 #OpenOutput {
@@ -13,10 +25,13 @@
     background: #193D18;
 }
 
+/* Logs is a secondary action */
 #Logs {
-    background: #F0F2F0;
+    background: transparent;
+    color: #C8CBC8;
+    border: 1px solid #5A5C5A;
 }
 
 #Logs:hover {
-    background: #ffffff;
+    background: #2D2D2D;
 }

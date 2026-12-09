@@ -15,7 +15,7 @@
     background: #6FD96C;
 }
 #PreviewPlayButton:disabled {
-    background-color: #58AD55;
+    background-color: #2F362F;
 }
 #PreviewTimeLabel {
     color: #dddddd;
