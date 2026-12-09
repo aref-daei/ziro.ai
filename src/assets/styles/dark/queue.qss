@@ -1,26 +1,27 @@
 QFrame#QueueRow {
-    background-color: #3E3F3E;
+    background-color: #1c1c1d;
     border-radius: 10px;
 }
 
 #QueueName {
-    color: #dddddd;
+    color: #ffffff;
     font-size: 12px;
     font-weight: 600;
 }
 
 #QueueStatusLabel {
+    color: #b6b6b7;
     font-size: 11px;
 }
 
 #QueueProgressBar {
-    background-color: #2a2a2a;
+    background-color: #0b0b0c;
     border: none;
     border-radius: 3px;
 }
 
 #QueueProgressBar::chunk {
-    background-color: #54C750;
+    background-color: #c6f432;
     border-radius: 3px;
 }
 

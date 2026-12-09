@@ -1,18 +1,29 @@
 QFrame#FileRow {
-    background-color: #3E3F3E;
+    background-color: #1c1c1d;
     border-radius: 10px;
     border: 2px solid transparent;
 }
 
+QFrame#FileRow:hover {
+    background-color: #262627;
+}
+
 QFrame#FileRow[active="true"] {
-    border: 2px solid #54C750;
+    background-color: #1c1c1d;
+    border: 2px solid #c6f432;
+}
+
+QFrame#FileRow[active="true"]:hover {
+    background-color: #262627;
+    border: 2px solid #d1f65b;
 }
 
 #FileName {
-    color: #dddddd;
+    color: #ffffff;
     font-size: 13px;
 }
 
+/* Remove button: no background, subtle hover */
 #FileRemoveButton {
     background-color: transparent;
     border: none;
@@ -20,7 +31,11 @@ QFrame#FileRow[active="true"] {
 }
 
 #FileRemoveButton:hover {
-    background-color: #4a4a4a;
+    background-color: #414142;
+}
+
+#FileRemoveButton:pressed {
+    background-color: #545455;
 }
 
 #SidebarScrollArea {

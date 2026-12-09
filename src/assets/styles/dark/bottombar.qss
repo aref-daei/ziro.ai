@@ -1,37 +1,73 @@
-/* Stop is a destructive action: red, and visibly dimmed when disabled */
+/* Stop: destructive action - red tinted (the only non-palette color, kept for safety/meaning) */
 #Stop {
-    background: #D9534F;
-    color: #ffffff;
+    background: #2b1515;
+    color: #ff6b63;
+    border: 1px solid transparent;
     padding-right: 60px;
     padding-left: 60px;
 }
 
 #Stop:hover {
-    background: #E56B67;
+    background: #3a1b1b;
+    color: #ff7f78;
+}
+
+#Stop:pressed {
+    background: #4a2020;
+    color: #ff6b63;
 }
 
 #Stop:disabled {
-    background: #3A2A2A;
-    color: #6F756F;
+    background: #1c1c1d;
+    color: #545455;
 }
 
+/* Open output: lime outline */
 #OpenOutput {
     background: transparent;
-    color: #54C750;
-    border: 1px solid #54C750;
+    color: #c6f432;
+    border: 1px solid #c6f432;
 }
 
 #OpenOutput:hover {
-    background: #193D18;
+    background: #212811;
+    color: #d1f65b;
+    border-color: #d1f65b;
 }
 
-/* Logs is a secondary action */
+#OpenOutput:pressed {
+    background: #303a14;
+    color: #a8cf2a;
+    border-color: #a8cf2a;
+}
+
+#OpenOutput:disabled {
+    background: transparent;
+    color: #545455;
+    border-color: #2b2b2c;
+}
+
+/* Logs: secondary action - white outline */
 #Logs {
     background: transparent;
-    color: #C8CBC8;
-    border: 1px solid #5A5C5A;
+    color: #ffffff;
+    border: 1px solid #ffffff;
 }
 
 #Logs:hover {
-    background: #2D2D2D;
+    background: #262627;
+    color: #ffffff;
+    border-color: #ffffff;
+}
+
+#Logs:pressed {
+    background: #414142;
+    color: #ffffff;
+    border-color: #e6e6e6;
+}
+
+#Logs:disabled {
+    background: transparent;
+    color: #545455;
+    border-color: #2b2b2c;
 }

@@ -1,35 +1,38 @@
 #InspectorRow {
-    background-color: #3E3F3E;
+    background-color: #1c1c1d;
     border-radius: 10px;
 }
 #InspectorLabel, #InspectorCheckboxLabel {
-    color: #dddddd;
+    color: #ffffff;
     font-size: 13px;
 }
 #InspectorArrow {
-    color: #888888;
+    color: #797979;
     font-size: 14px;
 }
+
+/* ---------- ComboBox (dark input) ---------- */
 QComboBox {
-    background-color: #f0f2f0;
-    color: #3E3F3E;
-    border: none;
+    background-color: #0b0b0c;
+    color: #ffffff;
+    border: 1px solid #414142;
     border-radius: 10px;
     padding: 6px 14px;
     font-size: 13px;
 }
 
 QComboBox:hover {
-    background-color: #ffffff;
+    border: 1px solid #797979;
 }
 
-QComboBox:focus {
-    border: 1px solid #54C750;
+QComboBox:focus, QComboBox:on {
+    border: 1px solid #c6f432;
 }
 
 QComboBox:disabled {
-    background-color: #cccccc;
-    color: #777777;
+    background-color: #121213;
+    color: #545455;
+    border: 1px solid #2b2b2c;
 }
 
 /* Arrow area */
@@ -41,7 +44,7 @@ QComboBox::drop-down {
     background: transparent;
 }
 
-/* Arrow icon */
+/* Arrow icon (NOTE: arrow-down.svg must be white / light for the dark theme) */
 QComboBox::down-arrow {
     image: url(:/icons/arrow-down.svg);
     width: 10px;
@@ -50,16 +53,15 @@ QComboBox::down-arrow {
 
 /* Popup */
 QComboBox QAbstractItemView {
-    background-color: #2a2a2a;
-    color: #eeeeee;
-    border: 1px solid #3a3a3a;
+    background-color: #1c1c1d;
+    color: #ffffff;
+    border: 1px solid #414142;
     border-radius: 8px;
     outline: none;
     padding: 6px;
     selection-background-color: transparent;
 }
 
-/* Items */
 QComboBox QAbstractItemView::item {
     padding: 8px 12px;
     border-radius: 5px;
@@ -67,36 +69,94 @@ QComboBox QAbstractItemView::item {
 }
 
 QComboBox QAbstractItemView::item:hover {
-    background-color: #3a3a3a;
+    background-color: #262627;
 }
 
 QComboBox QAbstractItemView::item:selected {
-    background-color: #54C750;
-    color: white;
+    background-color: #303a14;
+    color: #c6f432;
 }
 
+QComboBox QAbstractItemView::item:disabled {
+    color: #545455;
+}
+
+/* ---------- Text input ---------- */
 #InspectorKeyInput {
-    background-color: #F0F2F0;
-    color: #1e1e1e;
-    border: none;
+    background-color: #0b0b0c;
+    color: #ffffff;
+    border: 1px solid #414142;
     border-radius: 8px;
     padding: 6px 10px;
     min-width: 120px;
+    selection-background-color: #c6f432;
+    selection-color: #0b0b0c;
 }
 
+#InspectorKeyInput:hover {
+    border: 1px solid #797979;
+}
+
+#InspectorKeyInput:focus {
+    border: 1px solid #c6f432;
+}
+
+#InspectorKeyInput:disabled {
+    background-color: #121213;
+    color: #545455;
+    border: 1px solid #2b2b2c;
+}
+
+/* ---------- Checkbox ---------- */
 #InspectorCheckbox {
     background-color: transparent;
-    border: 2px solid #54C750;
+    border: 2px solid #c6f432;
     border-radius: 6px;
 }
+#InspectorCheckbox:hover {
+    background-color: #303a14;
+    border-color: #d1f65b;
+}
+#InspectorCheckbox:pressed {
+    background-color: #3f4d17;
+    border-color: #a8cf2a;
+}
 #InspectorCheckbox:checked {
-    background-color: #54C750;
-    border: none;
+    background-color: #c6f432;
+    border: 2px solid #c6f432;
+}
+#InspectorCheckbox:checked:hover {
+    background-color: #d1f65b;
+    border-color: #d1f65b;
+}
+#InspectorCheckbox:checked:pressed {
+    background-color: #a8cf2a;
+    border-color: #a8cf2a;
+}
+#InspectorCheckbox:disabled {
+    background-color: transparent;
+    border: 2px solid #414142;
+}
+#InspectorCheckbox:checked:disabled {
+    background-color: #414142;
+    border: 2px solid #414142;
 }
 
+/* ---------- Start button: primary (lime filled, black text) ---------- */
 #InspectorStartButton {
-    color: #ffffff;
+    background-color: #c6f432;
+    color: #0b0b0c;
     border-radius: 10px;
     font-size: 14px;
     font-weight: 600;
+}
+#InspectorStartButton:hover {
+    background-color: #d1f65b;
+}
+#InspectorStartButton:pressed {
+    background-color: #a8cf2a;
+}
+#InspectorStartButton:disabled {
+    background-color: #1c1c1d;
+    color: #545455;
 }

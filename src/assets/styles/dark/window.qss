@@ -1,29 +1,168 @@
+/* ==========================================================================
+   DARK THEME - palette
+   --------------------------------------------------------------------------
+   Core colors
+     Midnight Black  #0b0b0c   window / input background
+     Pure White      #ffffff   primary text
+     Lime Green      #c6f432   brand color (important actions, active state)
+
+   Derived neutrals (white mixed into Midnight Black)
+     surface-1  #121213   panels
+     surface-2  #1c1c1d   rows, popups
+     surface-3  #262627   hover on surface-2, tooltips
+     border     #2b2b2c   subtle border
+     border-2   #414142   strong border (inputs, popups, outlined buttons)
+     text-2     #b6b6b7   secondary text
+     text-3     #797979   muted text / placeholder
+     text-off   #545455   disabled text
+
+   Derived greens (Lime Green mixed with black / white / Midnight Black)
+     lime-hover    #d1f65b   lighter  (hover on filled)
+     lime-pressed  #a8cf2a   darker   (pressed on filled)
+     lime-tint-1   #212811   faint tint     (tinted button, normal)
+     lime-tint-2   #303a14   medium tint    (tinted button hover / selection)
+     lime-tint-3   #3f4d17   strong tint    (tinted button pressed)
+
+   Derived whites
+     white-hover   #e6e6e6
+     white-pressed #cccccc
+
+   Button variants (also usable via property, e.g. setProperty("variant","outline")):
+     (default)                          lime filled, black text
+     [variant="outline"]                lime border + lime text, no fill
+     [variant="tinted"]                 faint lime fill + lime text, no border
+     [variant="white"]                  white filled, black text
+     [variant="white-outline"]          white border + white text, no fill
+     [variant="white-tinted"]           faint white fill + white text, no border
+   ========================================================================== */
+
 QMainWindow {
-    background: #060C06;
-    color: #F0F2F0;
+    background: #0b0b0c;
+    color: #ffffff;
     font-size: 13px;
 }
 
+/* ---------- Buttons: default = lime filled ---------- */
 QPushButton {
-    background: #54C750;
-    color: #1E1E1E;
-    border: none;
+    background: #c6f432;
+    color: #0b0b0c;
+    border: 1px solid transparent;
     border-radius: 6px;
     padding: 8px 16px;
     font-size: 13px;
 }
 QPushButton:hover {
-    background: #6FD96C;
+    background: #d1f65b;
+}
+QPushButton:pressed {
+    background: #a8cf2a;
 }
 QPushButton:disabled {
-    background-color: #2F362F;
-    color: #6F756F;
+    background: #1c1c1d;
+    color: #545455;
 }
 
+/* ---------- Lime outline ---------- */
+QPushButton[variant="outline"] {
+    background: transparent;
+    color: #c6f432;
+    border: 1px solid #c6f432;
+}
+QPushButton[variant="outline"]:hover {
+    background: #212811;
+    color: #d1f65b;
+    border-color: #d1f65b;
+}
+QPushButton[variant="outline"]:pressed {
+    background: #303a14;
+    color: #a8cf2a;
+    border-color: #a8cf2a;
+}
+QPushButton[variant="outline"]:disabled {
+    background: transparent;
+    color: #545455;
+    border-color: #2b2b2c;
+}
+
+/* ---------- Lime tinted (no border) ---------- */
+QPushButton[variant="tinted"] {
+    background: #212811;
+    color: #c6f432;
+    border: 1px solid transparent;
+}
+QPushButton[variant="tinted"]:hover {
+    background: #303a14;
+    color: #d1f65b;
+}
+QPushButton[variant="tinted"]:pressed {
+    background: #3f4d17;
+    color: #c6f432;
+}
+QPushButton[variant="tinted"]:disabled {
+    background: #1c1c1d;
+    color: #545455;
+}
+
+/* ---------- White filled ---------- */
+QPushButton[variant="white"] {
+    background: #ffffff;
+    color: #0b0b0c;
+}
+QPushButton[variant="white"]:hover {
+    background: #e6e6e6;
+}
+QPushButton[variant="white"]:pressed {
+    background: #cccccc;
+}
+QPushButton[variant="white"]:disabled {
+    background: #1c1c1d;
+    color: #545455;
+}
+
+/* ---------- White outline ---------- */
+QPushButton[variant="white-outline"] {
+    background: transparent;
+    color: #ffffff;
+    border: 1px solid #ffffff;
+}
+QPushButton[variant="white-outline"]:hover {
+    background: #262627;
+    color: #ffffff;
+    border-color: #ffffff;
+}
+QPushButton[variant="white-outline"]:pressed {
+    background: #414142;
+    color: #ffffff;
+    border-color: #e6e6e6;
+}
+QPushButton[variant="white-outline"]:disabled {
+    background: transparent;
+    color: #545455;
+    border-color: #2b2b2c;
+}
+
+/* ---------- White tinted (no border) ---------- */
+QPushButton[variant="white-tinted"] {
+    background: #1c1c1d;
+    color: #ffffff;
+    border: 1px solid transparent;
+}
+QPushButton[variant="white-tinted"]:hover {
+    background: #262627;
+}
+QPushButton[variant="white-tinted"]:pressed {
+    background: #414142;
+}
+QPushButton[variant="white-tinted"]:disabled {
+    background: #121213;
+    color: #545455;
+}
+
+/* ---------- Tooltip ---------- */
 QToolTip {
-    background-color: #2a2a2a;
-    color: #eeeeee;
-    border: 1px solid #3a3a3a;
+    background-color: #262627;
+    color: #ffffff;
+    border: 1px solid #414142;
     padding: 4px 6px;
 }
 
@@ -31,20 +170,52 @@ QSplitter::handle {
     background: transparent;
 }
 
-/* Resize scrollbar */
-QScrollBar:vertical, QScrollBar:horizontal {
+/* ---------- Scrollbars ---------- */
+QScrollBar:vertical {
+    background: transparent;
     width: 10px;
+    margin: 0px;
+}
+QScrollBar:horizontal {
+    background: transparent;
     height: 10px;
+    margin: 0px;
+}
+QScrollBar::handle:vertical {
+    background: #414142;
+    border-radius: 5px;
+    min-height: 24px;
+}
+QScrollBar::handle:horizontal {
+    background: #414142;
+    border-radius: 5px;
+    min-width: 24px;
+}
+QScrollBar::handle:vertical:hover, QScrollBar::handle:horizontal:hover {
+    background: #797979;
+}
+QScrollBar::handle:vertical:pressed, QScrollBar::handle:horizontal:pressed {
+    background: #c6f432;
+}
+QScrollBar::add-line, QScrollBar::sub-line {
+    width: 0px;
+    height: 0px;
+    background: transparent;
+    border: none;
+}
+QScrollBar::add-page, QScrollBar::sub-page {
+    background: transparent;
 }
 
+/* ---------- Message boxes (dark, like the rest of the app) ---------- */
 QMessageBox {
-    background-color: #f0f2f0;
-    color: #3E3F3E;
+    background-color: #121213;
+    color: #ffffff;
     font-size: 13px;
 }
 
 QMessageBox QLabel {
-    color: #3E3F3E;
+    color: #ffffff;
     font-size: 13px;
     padding: 5px 10px 0px 0px;
 }

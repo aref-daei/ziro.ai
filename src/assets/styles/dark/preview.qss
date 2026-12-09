@@ -1,42 +1,65 @@
 #PreviewVideoWidget {
-    background-color: #000000;
+    background-color: #0b0b0c;
+    border: 1px solid #2b2b2c;
     border-radius: 8px;
 }
 #PreviewEmptyLabel {
-    color: #888888;
+    color: #797979;
     font-size: 13px;
 }
+
+/* Play: lime filled */
 #PreviewPlayButton {
-    background-color: #54C750;
+    background-color: #c6f432;
     border: none;
     border-radius: 16px;
 }
 #PreviewPlayButton:hover {
-    background: #6FD96C;
+    background-color: #d1f65b;
+}
+#PreviewPlayButton:pressed {
+    background-color: #a8cf2a;
 }
 #PreviewPlayButton:disabled {
-    background-color: #2F362F;
+    background-color: #1c1c1d;
 }
 #PreviewTimeLabel {
-    color: #dddddd;
+    color: #b6b6b7;
     font-size: 12px;
 }
+
+/* ---------- Slider ---------- */
 #PreviewSlider {
     height: 14px;
 }
 #PreviewSlider::groove:horizontal {
     height: 4px;
-    background-color: #3E3F3E;
+    background-color: #2b2b2c;
     border-radius: 2px;
 }
 #PreviewSlider::sub-page:horizontal {
-    background-color: #54C750;
+    background-color: #c6f432;
     border-radius: 2px;
 }
 #PreviewSlider::handle:horizontal {
     width: 12px;
     height: 12px;
     margin: -4px 0;
-    background-color: #f0f2f0;
+    background-color: #ffffff;
     border-radius: 6px;
+}
+#PreviewSlider::handle:horizontal:hover {
+    background-color: #d1f65b;
+}
+#PreviewSlider::handle:horizontal:pressed {
+    background-color: #c6f432;
+}
+#PreviewSlider::groove:horizontal:disabled {
+    background-color: #1c1c1d;
+}
+#PreviewSlider::sub-page:horizontal:disabled {
+    background-color: #545455;
+}
+#PreviewSlider::handle:horizontal:disabled {
+    background-color: #545455;
 }
