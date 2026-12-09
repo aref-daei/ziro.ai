@@ -47,23 +47,23 @@
     border-color: #2b2b2c;
 }
 
-/* Logs: secondary action - white outline */
+/* Logs: low-importance action - dim outline */
 #Logs {
     background: transparent;
-    color: #ffffff;
-    border: 1px solid #ffffff;
+    color: #b6b6b7;
+    border: 1px solid #414142;
 }
 
 #Logs:hover {
-    background: #262627;
+    background: #1c1c1d;
     color: #ffffff;
-    border-color: #ffffff;
+    border-color: #797979;
 }
 
 #Logs:pressed {
-    background: #414142;
+    background: #262627;
     color: #ffffff;
-    border-color: #e6e6e6;
+    border-color: #797979;
 }
 
 #Logs:disabled {
