@@ -1,8 +1,9 @@
-from PySide6.QtCore import Qt, Signal, QUrl
+from PySide6.QtCore import Qt, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton
 
 from core.paths import PATHS
+
 from .rules import ProcessingWindow
 
 

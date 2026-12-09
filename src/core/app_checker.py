@@ -1,8 +1,6 @@
-import shutil
-
+from packaging.version import InvalidVersion, Version
 from PySide6.QtCore import QObject, QUrl, Signal
-from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest, QNetworkReply
-from packaging.version import Version, InvalidVersion
+from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
 
 from .constants import PROJECT_LATEST_RELEASE_URL, PROJECT_VERSION
 

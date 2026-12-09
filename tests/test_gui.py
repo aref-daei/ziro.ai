@@ -69,6 +69,7 @@ def test_offline_blocks_only_when_translation_is_needed(window):
 def test_queue_updates_happen_on_gui_thread_and_errors_are_shown(app, window, monkeypatch):
     shown.clear()
     import threading
+
     import gui.widgets.queue as queue_module
 
     # Observe the thread the *real* queue code runs in, without replacing the

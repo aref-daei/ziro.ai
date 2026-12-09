@@ -4,11 +4,10 @@ from PySide6.QtCore import QLoggingCategory
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
+import assets.assets_rc  # noqa: F401
 from core.constants import PROJECT_NAME
 from gui.splash_screen import SplashScreen
 from logger import Logger
-
-import assets.assets_rc
 
 LOADING_STEPS = [
     ("Loading CTranslate2 module...", lambda: __import__("ctranslate2")),

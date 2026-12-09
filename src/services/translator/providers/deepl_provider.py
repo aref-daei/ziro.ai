@@ -8,6 +8,7 @@ from deepl.exceptions import (
 )
 
 from core.exceptions import NetworkError, TranslationError
+
 from ..interfaces import ApiTranslator
 
 MAX_RETRIES = 3

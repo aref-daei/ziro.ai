@@ -51,6 +51,7 @@ def _make_video(path):
 
 def test_real_extract_and_mux_with_proper_language_tags(tmp_path, monkeypatch):
     import av
+
     from services.audio_extractor import AudioExtractorService
     from services.subtitle_generator import SubtitleGeneratorService
     from services.video_processor import VideoProcessorService

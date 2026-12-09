@@ -1,7 +1,5 @@
-from pathlib import Path
-
 from core.languages import iso639_2, language_name
-from core.settings import load_config, _DEFAULTS
+from core.settings import _DEFAULTS, load_config
 from filesystem import FileHandler
 from services.subtitle_generator import SubtitleGeneratorService
 

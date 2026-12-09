@@ -4,8 +4,8 @@ from pathlib import Path
 import av
 from av.error import FFmpegError, InvalidDataError
 
-from core.settings import AUDIO_RATE
 from core.paths import PATHS
+from core.settings import AUDIO_RATE
 
 
 class AudioExtractorService:

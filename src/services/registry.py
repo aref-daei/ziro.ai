@@ -1,11 +1,12 @@
 from core.app_config import AppConfig
 from core.exceptions import RegistryError
+
 from .audio_extractor import AudioExtractorService
 from .subtitle_generator import SubtitleGeneratorService
 from .transcriber import TranscriberService
 from .transcriber.providers import FasterWhisperTranscriber
 from .translator import TranslatorService
-from .translator.providers import GoogleTranslator, DeepLTranslator
+from .translator.providers import DeepLTranslator, GoogleTranslator
 from .video_processor import VideoProcessorService
 
 

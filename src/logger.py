@@ -2,8 +2,8 @@ import logging
 from datetime import datetime
 
 from core.constants import PROJECT_NAME
-from core.settings import DEBUG
 from core.paths import PATHS
+from core.settings import DEBUG
 
 
 def _build_logger(name: str) -> logging.Logger:
