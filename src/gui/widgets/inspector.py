@@ -1,36 +1,23 @@
-import qtawesome as qta
 import ctranslate2
+import qtawesome as qta
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
-    QVBoxLayout,
+    QComboBox,
+    QFrame,
     QHBoxLayout,
     QLabel,
-    QFrame,
-    QComboBox,
     QLineEdit,
     QPushButton,
     QSizePolicy,
+    QVBoxLayout,
 )
 
 from core.app_config import AppConfig
+from core.languages import LANGUAGES
+
 from .panel import Panel
 from .rules import ProcessingWindow
-
-# LANGUAGES: dict {"Language": ("lang_code", is_rtl: True/False)}
-LANGUAGES = {
-    "Persian": ("fa", True),
-    "English": ("en", False),
-    "French": ("fr", False),
-    "Chinese": ("zh", False),
-    "Hindi": ("hi", False),
-    "Spanish": ("es", False),
-    "Arabic": ("ar", True),
-    "Bengali": ("bn", False),
-    "Portuguese": ("pt", False),
-    "Russian": ("ru", False),
-    "Japanese": ("ja", False),
-}
 
 
 class InspectorPanel(Panel):
