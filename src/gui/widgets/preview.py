@@ -1,7 +1,7 @@
 import qtawesome as qta
-from PySide6.QtCore import Qt, QUrl
-from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
-from PySide6.QtMultimediaWidgets import QVideoWidget
+from PySide6.QtCore import QRectF, Qt, QUrl
+from PySide6.QtGui import QImage, QPainter
+from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer, QVideoSink
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QSlider,
     QStackedWidget,
     QVBoxLayout,
+    QWidget,
 )
 
 from .panel import Panel
@@ -22,10 +23,72 @@ def _format_ms(ms: int) -> str:
     return f"{minutes:02d}:{seconds:02d}"
 
 
+class VideoDisplay(QWidget):
+    """Video renderer based on QVideoSink and QWidget painting."""
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+
+        self.setObjectName("PreviewVideoWidget")
+        self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, True)
+
+        self.video_sink = QVideoSink(self)
+
+        self._image = QImage()
+
+        self.video_sink.videoFrameChanged.connect(self._on_video_frame_changed)
+
+    def _on_video_frame_changed(self, frame) -> None:
+        if not frame.isValid():
+            return
+
+        image = frame.toImage()
+
+        if image.isNull():
+            return
+
+        self._image = image
+        self.update()
+
+    def clear(self) -> None:
+        self._image = QImage()
+        self.update()
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+
+        # Background
+        painter.fillRect(self.rect(), Qt.GlobalColor.black)
+
+        if self._image.isNull():
+            return
+
+        # Preserve the video's aspect ratio.
+        scaled_size = self._image.size()
+        scaled_size.scale(
+            self.size(),
+            Qt.AspectRatioMode.KeepAspectRatio,
+        )
+
+        x = (self.width() - scaled_size.width()) / 2
+        y = (self.height() - scaled_size.height()) / 2
+
+        target = QRectF(x, y, scaled_size.width(), scaled_size.height())
+
+        painter.setRenderHint(
+            QPainter.RenderHint.SmoothPixmapTransform,
+            True,
+        )
+
+        painter.drawImage(target, self._image)
+
+
 class PreviewPanel(Panel):
     EMPTY_TEXT = "Select a video from the list to preview it"
 
-    def __init__(self, title: str, min_width: int | None = None, max_width: int | None = None):
+    def __init__(
+        self, title: str, min_width: int | None = None, max_width: int | None = None
+    ):
         Panel.__init__(self, min_width, max_width)
 
         layout = QVBoxLayout(self)
@@ -36,9 +99,11 @@ class PreviewPanel(Panel):
         layout.addWidget(title_label)
 
         # -------- Stage: placeholder page / video page --------
-        self.video_widget = QVideoWidget()
-        self.video_widget.setObjectName("PreviewVideoWidget")
-        self.video_widget.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self.video_widget = VideoDisplay()
+        self.video_widget.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Expanding,
+        )
 
         # Placeholder shown before a video is picked, while it loads, or if
         # it cannot be previewed
@@ -60,14 +125,14 @@ class PreviewPanel(Panel):
         self.player = QMediaPlayer(self)
         self.audio_output = QAudioOutput(self)
         self.player.setAudioOutput(self.audio_output)
-        self.player.setVideoOutput(self.video_widget)
+        self.player.setVideoSink(self.video_widget.video_sink)
 
         self.player.positionChanged.connect(self._on_position_changed)
         self.player.durationChanged.connect(self._on_duration_changed)
         self.player.playbackStateChanged.connect(self._on_playback_state_changed)
         self.player.mediaStatusChanged.connect(self._on_media_status_changed)
         self.player.errorOccurred.connect(self._on_error)
-        self.video_widget.videoSink().videoFrameChanged.connect(self._on_video_frame)
+        self.video_widget.video_sink.videoFrameChanged.connect(self._on_video_frame)
 
         # -------- Controls row: play/pause, seek slider, time label --------
         controls_row = QHBoxLayout()
@@ -103,6 +168,8 @@ class PreviewPanel(Panel):
         # until the new file has produced a frame of its own.
         self._waiting_for_frame = True
         self.player.stop()
+        self.video_widget.clear()
+
         self.empty_label.setText("Loading preview...")
         self.stage.setCurrentWidget(self.empty_label)
 
@@ -130,6 +197,8 @@ class PreviewPanel(Panel):
 
     def _on_error(self, error, message: str) -> None:
         self._waiting_for_frame = False
+        self.video_widget.clear()
+
         self.empty_label.setText(f"This file can't be previewed.\n{message}")
         self.stage.setCurrentWidget(self.empty_label)
         self.play_btn.setEnabled(False)

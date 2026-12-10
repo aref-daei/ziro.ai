@@ -128,7 +128,9 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
         sidebar.file_selected.connect(preview.load_video)
 
         inspector.start_processing.connect(
-            lambda app_config: self._on_start_processing(app_config, sidebar.selected_files())
+            lambda app_config: self._on_start_processing(
+                app_config, sidebar.selected_files()
+            )
         )
 
         self.worker = None
@@ -169,7 +171,9 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
 
     def _on_update_checked(self, has_update: bool) -> None:
         if has_update:
-            QMessageBox.information(self, "Update Available", "A new version is available!")
+            QMessageBox.information(
+                self, "Update Available", "A new version is available!"
+            )
         else:
             QMessageBox.information(self, "No Update Available", "No update available.")
 
@@ -199,7 +203,9 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
 
     def _on_update_checked(self, has_update: bool) -> None:
         if has_update:
-            QMessageBox.information(self, "Update Available", "A new version is available!")
+            QMessageBox.information(
+                self, "Update Available", "A new version is available!"
+            )
         else:
             QMessageBox.information(self, "No Update Available", "No update available.")
 
@@ -228,11 +234,11 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
             event.ignore()
 
     def dragLeaveEvent(self, event: QDragLeaveEvent) -> None:
-        self.drop_overlay.hide()
+        self.drop_overlay.hide_overlay()
         event.accept()
 
     def dropEvent(self, event: QDropEvent) -> None:
-        self.drop_overlay.hide()
+        self.drop_overlay.hide_overlay()
         self.sidebar.add_files(collect_videos(self._local_paths(event.mimeData())))
         event.acceptProposedAction()
 
@@ -258,7 +264,9 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
                 return "Enter your DeepL authentication key, or choose another translation model."
         return None
 
-    def _on_start_processing(self, config: AppConfig, selected_files: list[str]) -> None:
+    def _on_start_processing(
+        self, config: AppConfig, selected_files: list[str]
+    ) -> None:
         if self._is_processing() or not selected_files:
             return
 

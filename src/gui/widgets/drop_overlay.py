@@ -13,12 +13,12 @@ class DropOverlay(QFrame):
         self.setObjectName("DropOverlay")
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_AlwaysStackOnTop, True)
 
         self.setStyleSheet("""
             QFrame#DropOverlay {
                 background-color: rgba(20, 20, 20, 160);
                 border: none;
-                border-radius: 0px;
             }
 
             QLabel#DropOverlayLabel {
@@ -38,6 +38,8 @@ class DropOverlay(QFrame):
 
         layout.addWidget(label)
 
+        self._visible = False
+
         parent.installEventFilter(self)
         self.hide()
 
@@ -46,15 +48,27 @@ class DropOverlay(QFrame):
         if parent is None:
             return
 
+        self._visible = True
         self.setGeometry(parent.rect())
         self.show()
         self.raise_()
+
+    def hide_overlay(self) -> None:
+        self._visible = False
+        self.hide()
 
     def eventFilter(self, obj: QObject, event: QEvent) -> bool:
         parent = self.parentWidget()
 
         if parent is not None and obj is parent:
-            if event.type() == QEvent.Type.Resize:
+            event_type = event.type()
+
+            if event_type in (QEvent.Type.Resize, QEvent.Type.Move):
                 self.setGeometry(parent.rect())
+
+            elif event_type == QEvent.Type.WindowStateChange:
+                self.setGeometry(parent.rect())
+                if self._visible:
+                    self.raise_()
 
         return False
