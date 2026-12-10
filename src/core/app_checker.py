@@ -10,10 +10,12 @@ REQUEST_TIMEOUT_MS = 8000
 class AppChecker(QObject):
     internet_checked = Signal(bool)
     update_checked = Signal(bool)
+    update_check_failed = Signal()  # network/server problem, NOT "no update"
 
     def __init__(self):
         super().__init__()
         self.manager = QNetworkAccessManager(self)
+        self.latest_version = ""  # filled by the last successful update check
 
     # ------------------------------------------------------------ update check
 
@@ -31,7 +33,7 @@ class AppChecker(QObject):
 
     def _handle_update_response(self, reply: QNetworkReply) -> None:
         if reply.error() != QNetworkReply.NetworkError.NoError:
-            self.update_checked.emit(False)
+            self.update_check_failed.emit()
             reply.deleteLater()
             return
 
@@ -41,6 +43,7 @@ class AppChecker(QObject):
 
         try:
             result = Version(latest_version) > Version(PROJECT_VERSION)
+            self.latest_version = latest_version
         except InvalidVersion:
             result = False
 
