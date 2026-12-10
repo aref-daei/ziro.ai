@@ -13,4 +13,7 @@
 # output directory
 /Data
 
+# Cache files
 __pycache__
+.pytest_cache
+.ruff_cache
