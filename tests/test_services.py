@@ -1,25 +1,5 @@
-import numpy as np
-
 from core.paths import PATHS
-
-
-def _make_video(path):
-    import av
-    c = av.open(str(path), "w")
-    v = c.add_stream("mpeg4", rate=24); v.width, v.height, v.pix_fmt = 160, 120, "yuv420p"
-    a = c.add_stream("aac", rate=44100); a.layout = "stereo"
-    for i in range(48):
-        f = av.VideoFrame.from_ndarray(np.full((120, 160, 3), i * 4 % 255, np.uint8), format="rgb24")
-        for p in v.encode(f.reformat(format="yuv420p")): c.mux(p)
-    sig = (np.sin(np.arange(44100 * 2) / 20) * 9000).astype(np.int16)
-    for k in range(0, 44100 * 2, 1024):
-        ch = np.ascontiguousarray(np.vstack([sig[k:k+1024]] * 2).T.reshape(1, -1))
-        fr = av.AudioFrame.from_ndarray(ch, format="s16", layout="stereo")
-        fr.sample_rate = 44100; fr.pts = k
-        for p in a.encode(fr): c.mux(p)
-    for p in v.encode(None): c.mux(p)
-    for p in a.encode(None): c.mux(p)
-    c.close()
+from tests.helpers import make_video
 
 
 def test_real_extract_and_mux_with_proper_language_tags(tmp_path, monkeypatch):
@@ -30,16 +10,22 @@ def test_real_extract_and_mux_with_proper_language_tags(tmp_path, monkeypatch):
     from services.video_processor import VideoProcessorService
 
     monkeypatch.setitem(PATHS, "output", tmp_path)
-    video = tmp_path / "in.mp4"; _make_video(video)
+    video = tmp_path / "in.mp4"
+    make_video(video)
 
     wav = AudioExtractorService().extract(str(video), tmp_path)
-    assert wav.startswith(str(tmp_path)) and wav.endswith(".wav")   # lands in job dir
+    assert wav.startswith(str(tmp_path)) and wav.endswith(".wav")  # lands in job dir
 
     g = SubtitleGeneratorService()
     g.generate_srt([{"text": "Hi", "start": 0.0, "end": 1.2}], tmp_path / "en.srt")
-    g.generate_srt([{"text": "سلام", "start": 0.0, "end": 1.2}], tmp_path / "fa.srt", True)
+    g.generate_srt(
+        [{"text": "سلام", "start": 0.0, "end": 1.2}], tmp_path / "fa.srt", True
+    )
     out = VideoProcessorService().add_subtitles(
-        str(video), {"en": str(tmp_path / "en.srt"), "fa": str(tmp_path / "fa.srt")}, "o.mkv")
+        str(video),
+        {"en": str(tmp_path / "en.srt"), "fa": str(tmp_path / "fa.srt")},
+        "o.mkv",
+    )
 
     with av.open(str(out)) as m:
         subs = [dict(s.metadata) for s in m.streams.subtitles]

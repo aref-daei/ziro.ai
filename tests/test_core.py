@@ -6,8 +6,8 @@ from services.subtitle_generator import SubtitleGeneratorService
 
 def test_srt_timestamps_are_exact():
     f = SubtitleGeneratorService()._format_timestamp
-    assert f(1.2) == "00:00:01,200"      # used to be ...,199
-    assert f(2.9) == "00:00:02,900"      # used to be ...,899
+    assert f(1.2) == "00:00:01,200"  # used to be ...,199
+    assert f(2.9) == "00:00:02,900"  # used to be ...,899
     assert f(0) == "00:00:00,000"
     assert f(3599.9996) == "01:00:00,000"  # rounds up across the boundary
     assert f(3661.5) == "01:01:01,500"
@@ -44,12 +44,14 @@ def test_config_garbage_and_wrong_types(tmp_path):
     p = tmp_path / "config.yml"
     p.write_text("- just\n- a list\n")
     assert load_config(p) == _DEFAULTS
-    p.write_text("BATCH_SIZE: abc\nMAX_WORKERS: -3\nDEBUG: yes_please\nAUDIO_RATE: 8000\n")
+    p.write_text(
+        "BATCH_SIZE: abc\nMAX_WORKERS: -3\nDEBUG: yes_please\nAUDIO_RATE: 8000\n"
+    )
     cfg = load_config(p)
     assert cfg["BATCH_SIZE"] == _DEFAULTS["BATCH_SIZE"]
     assert cfg["MAX_WORKERS"] == _DEFAULTS["MAX_WORKERS"]
     assert cfg["DEBUG"] is False
-    assert cfg["AUDIO_RATE"] == 8000      # valid override is kept
+    assert cfg["AUDIO_RATE"] == 8000  # valid override is kept
 
 
 def test_config_missing_file_is_created(tmp_path):
