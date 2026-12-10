@@ -158,8 +158,8 @@ class TitleBar(QFrame):
                 <p>Licensed under {PROJECT_LICENSE}</p>
                 <p>
                     <b>Source Code</b><br>
-                    <a href="https://{PROJECT_URL}" style="color:#c6f432">{PROJECT_URL}
-                    </a>
+                    <a href="https://{PROJECT_URL}"
+                       style="color:#c6f432">{PROJECT_URL}</a>
                 </p>
             </div>
         """)
@@ -176,7 +176,11 @@ class TitleBar(QFrame):
         self.sync_maximize_icon()
 
     def sync_maximize_icon(self) -> None:
-        name = "mdi6.window-restore" if self._window.isMaximized() else "mdi6.window-maximize"
+        name = (
+            "mdi6.window-restore"
+            if self._window.isMaximized()
+            else "mdi6.window-maximize"
+        )
         self.max_btn.setIcon(qta.icon(name, color=ICONS_COLOR))
 
     # -------------------------------------------------- Moving with the mouse

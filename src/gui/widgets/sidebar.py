@@ -167,12 +167,9 @@ class SidebarPanel(Panel):
 
         if row is self._active_row:
             self._active_row = None
-            self.file_removed.emit(file_path)
 
         row.deleteLater()
-
-        # if self._active_row is None and self.file_rows:
-        #     self._activate_row(self.file_rows[0])
+        self.file_removed.emit(file_path)
 
     def _activate_row(self, row: FileRow) -> None:
         if self._active_row is not None:

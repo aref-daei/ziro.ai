@@ -1,6 +1,8 @@
+import time
+
 import qtawesome as qta
-from PySide6.QtCore import QRectF, Qt, QUrl
-from PySide6.QtGui import QImage, QPainter
+from PySide6.QtCore import QRectF, Qt, QTimer, QUrl
+from PySide6.QtGui import QImage, QPainter, QPainterPath
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer, QVideoSink
 from PySide6.QtWidgets import (
     QHBoxLayout,
@@ -9,6 +11,8 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QSlider,
     QStackedWidget,
+    QStyle,
+    QStyleOption,
     QVBoxLayout,
     QWidget,
 )
@@ -24,17 +28,33 @@ def _format_ms(ms: int) -> str:
 
 
 class VideoDisplay(QWidget):
-    """Video renderer based on QVideoSink and QWidget painting."""
+    """Video renderer based on QVideoSink and QWidget painting.
+
+    It is a plain widget (no native video surface), so other widgets such as
+    the drop overlay can be stacked above it.
+    """
+
+    # Keep in sync with `border-radius` of #PreviewVideoWidget in preview.qss
+    _RADIUS = 8
+    # Spend at most about a third of the GUI thread on frame conversion
+    _COST_FACTOR = 2.0
+    _MAX_PAINT_DELAY = 0.25  # seconds
 
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
 
         self.setObjectName("PreviewVideoWidget")
-        self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, True)
 
         self.video_sink = QVideoSink(self)
 
-        self._image = QImage()
+        self._frame = None  # latest QVideoFrame (implicitly shared, no copy)
+        self._image = QImage()  # converted version of `_frame`
+        self._image_is_current = False
+        self._next_paint_at = 0.0
+
+        self._repaint_timer = QTimer(self)
+        self._repaint_timer.setSingleShot(True)
+        self._repaint_timer.timeout.connect(self.update)
 
         self.video_sink.videoFrameChanged.connect(self._on_video_frame_changed)
 
@@ -42,45 +62,64 @@ class VideoDisplay(QWidget):
         if not frame.isValid():
             return
 
-        image = frame.toImage()
+        self._frame = frame
+        self._image_is_current = False
 
-        if image.isNull():
-            return
-
-        self._image = image
-        self.update()
+        if not self._repaint_timer.isActive():
+            wait = max(0.0, self._next_paint_at - time.monotonic())
+            self._repaint_timer.start(int(wait * 1000))
 
     def clear(self) -> None:
+        self._frame = None
         self._image = QImage()
+        self._image_is_current = False
+        self._repaint_timer.stop()
         self.update()
+
+    def _current_image(self) -> QImage:
+        if self._frame is not None and not self._image_is_current:
+            started = time.monotonic()
+            self._image = self._frame.toImage()
+            self._image_is_current = True
+
+            cost = time.monotonic() - started
+            self._next_paint_at = time.monotonic() + min(
+                cost * self._COST_FACTOR, self._MAX_PAINT_DELAY
+            )
+        return self._image
 
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
 
-        # Background
-        painter.fillRect(self.rect(), Qt.GlobalColor.black)
+        # A plain QWidget subclass does not draw its stylesheet background
+        # and border by itself: ask the style to (see preview.qss).
+        option = QStyleOption()
+        option.initFrom(self)
+        self.style().drawPrimitive(
+            QStyle.PrimitiveElement.PE_Widget, option, painter, self
+        )
 
-        if self._image.isNull():
+        image = self._current_image()
+        if image.isNull():
             return
 
+        # Draw inside the 1px border, clipped to the rounded corners
+        inner = QRectF(self.rect()).adjusted(1, 1, -1, -1)
+        clip = QPainterPath()
+        clip.addRoundedRect(inner, self._RADIUS - 1, self._RADIUS - 1)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        painter.setClipPath(clip)
+
         # Preserve the video's aspect ratio.
-        scaled_size = self._image.size()
-        scaled_size.scale(
-            self.size(),
-            Qt.AspectRatioMode.KeepAspectRatio,
-        )
+        scaled_size = image.size()
+        scaled_size.scale(inner.size().toSize(), Qt.AspectRatioMode.KeepAspectRatio)
 
-        x = (self.width() - scaled_size.width()) / 2
-        y = (self.height() - scaled_size.height()) / 2
-
+        x = inner.x() + (inner.width() - scaled_size.width()) / 2
+        y = inner.y() + (inner.height() - scaled_size.height()) / 2
         target = QRectF(x, y, scaled_size.width(), scaled_size.height())
 
-        painter.setRenderHint(
-            QPainter.RenderHint.SmoothPixmapTransform,
-            True,
-        )
-
-        painter.drawImage(target, self._image)
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
+        painter.drawImage(target, image)
 
 
 class PreviewPanel(Panel):
@@ -120,6 +159,7 @@ class PreviewPanel(Panel):
         layout.addWidget(self.stage, 1)
 
         self._waiting_for_frame = False
+        self.current_file: str | None = None  # file shown (or loading) now
 
         # -------- Media player backend --------
         self.player = QMediaPlayer(self)
@@ -166,6 +206,7 @@ class PreviewPanel(Panel):
     def load_video(self, file_path: str) -> None:
         # Go back to the placeholder first: the video page must stay hidden
         # until the new file has produced a frame of its own.
+        self.current_file = file_path
         self._waiting_for_frame = True
         self.player.stop()
         self.video_widget.clear()
@@ -177,7 +218,8 @@ class PreviewPanel(Panel):
         self.play_btn.setEnabled(True)
         self.position_slider.setEnabled(True)
 
-    def clear_preview(self):
+    def clear_preview(self) -> None:
+        self.current_file = None
         self.player.stop()
         self.player.setSource(QUrl())
 
@@ -185,7 +227,7 @@ class PreviewPanel(Panel):
 
         self._waiting_for_frame = False
 
-        self.empty_label.setText("No video selected")
+        self.empty_label.setText(self.EMPTY_TEXT)
         self.stage.setCurrentWidget(self.empty_label)
 
         self.play_btn.setEnabled(False)
