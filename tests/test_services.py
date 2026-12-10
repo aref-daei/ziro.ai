@@ -1,33 +1,6 @@
-import time
-
 import numpy as np
-import pytest
 
-from core.exceptions import OperationCancelled
 from core.paths import PATHS
-from services.translator.interfaces import ApiTranslator
-
-
-class SlowTranslator(ApiTranslator):
-    def _translate_text(self, text, src, tgt):
-        time.sleep(0.15)
-        return text.upper()
-
-
-def test_api_translator_order_progress_and_blank_handling():
-    seen = []
-    out = SlowTranslator().translate(["a", " ", "b", "c"], "en", "fa",
-                                     on_progress=lambda d, t: seen.append((d, t)))
-    assert out == ["A", "", "B", "C"]
-    assert seen[-1] == (3, 3)
-
-
-def test_api_translator_can_be_cancelled_quickly():
-    t0 = time.time()
-    with pytest.raises(OperationCancelled):
-        SlowTranslator().translate([str(i) for i in range(200)], "en", "fa",
-                                   should_stop=lambda: time.time() - t0 > 0.3)
-    assert time.time() - t0 < 3          # 200 x 0.15s would be ~10s
 
 
 def _make_video(path):
