@@ -87,4 +87,4 @@ class VideoProcessorService:
 
         except FFmpegError as e:
             output_path.unlink(missing_ok=True)
-            raise RuntimeError(f"Error adding subtitle: {e}")
+            raise RuntimeError(f"Error adding subtitle: {e}") from e

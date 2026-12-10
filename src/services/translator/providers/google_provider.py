@@ -29,7 +29,9 @@ class GoogleTranslator(ApiTranslator):
 
             async def translate_one(text: str) -> str:
                 async with semaphore:
-                    result = await translator.translate(text, src=src_lang, dest=tgt_lang)
+                    result = await translator.translate(
+                        text, src=src_lang, dest=tgt_lang
+                    )
                     return result.text
 
             # return_exceptions: let every task finish before the client is
@@ -38,10 +40,12 @@ class GoogleTranslator(ApiTranslator):
                 *(translate_one(t) for t in texts), return_exceptions=True
             )
 
+        translated = []
         for outcome in outcomes:
             if isinstance(outcome, BaseException):
                 raise outcome
-        return list(outcomes)
+            translated.append(outcome)
+        return translated
 
     def _classify_error(self, exc: Exception) -> ErrorKind:
         if isinstance(exc, TransportError):  # connect/read errors and timeouts

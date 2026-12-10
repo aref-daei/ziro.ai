@@ -39,7 +39,7 @@ class SubtitleGeneratorService:
                 f.write("\n".join(srt_content))
 
         except OSError as e:
-            raise RuntimeError(f"Error creating subtitle file: {e}")
+            raise RuntimeError(f"Error creating subtitle file: {e}") from e
 
         return output_path
 

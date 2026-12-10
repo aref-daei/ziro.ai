@@ -14,7 +14,6 @@ StopCallback = Callable[[], bool]
 
 
 class Translator(ABC):
-
     def translate(
         self,
         texts: list[str],
@@ -53,7 +52,6 @@ class Translator(ABC):
 
 
 class LocalTranslator(Translator):
-
     def _translate_impl(
         self, texts, src_lang, tgt_lang, on_progress=None, should_stop=None
     ) -> list[str]:
@@ -61,7 +59,7 @@ class LocalTranslator(Translator):
         for i in range(0, len(texts), BATCH_SIZE):
             if should_stop and should_stop():
                 raise OperationCancelled()
-            batch = texts[i: i + BATCH_SIZE]
+            batch = texts[i : i + BATCH_SIZE]
             translations.extend(self._translate_batch(batch, src_lang, tgt_lang))
             if on_progress:
                 on_progress(len(translations), len(texts))
@@ -75,9 +73,9 @@ class LocalTranslator(Translator):
 
 
 class ErrorKind(Enum):
-    FATAL = "fatal"      # retrying cannot help (bad key, quota, bad request)
+    FATAL = "fatal"  # retrying cannot help (bad key, quota, bad request)
     NETWORK = "network"  # connectivity problem: retry, then report as NetworkError
-    OTHER = "other"      # anything else: retry, then report as TranslationError
+    OTHER = "other"  # anything else: retry, then report as TranslationError
 
 
 class ApiTranslator(Translator):
@@ -91,15 +89,15 @@ class ApiTranslator(Translator):
     """
 
     provider_name = "Translation service"
-    max_batch_size = 25     # hard per-request limit of the provider
+    max_batch_size = 25  # hard per-request limit of the provider
     max_retries = 3
-    retry_delay = 0.5       # seconds, multiplied by the attempt number
+    retry_delay = 0.5  # seconds, multiplied by the attempt number
 
     def _translate_impl(
         self, texts, src_lang, tgt_lang, on_progress=None, should_stop=None
     ) -> list[str]:
         size = max(1, min(API_BATCH_SIZE, self.max_batch_size))
-        chunks = [texts[i: i + size] for i in range(0, len(texts), size)]
+        chunks = [texts[i : i + size] for i in range(0, len(texts), size)]
 
         results: list[str] = []
         with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
