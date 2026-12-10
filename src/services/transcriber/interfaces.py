@@ -3,7 +3,6 @@ from collections.abc import Callable
 
 
 class Transcriber(ABC):
-
     @abstractmethod
     def transcribe(
         self,

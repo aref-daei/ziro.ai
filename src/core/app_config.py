@@ -3,7 +3,6 @@ from dataclasses import dataclass
 
 @dataclass
 class AppConfig:
-
     source_language: tuple[str, bool]
 
     target_language: tuple[str, bool]

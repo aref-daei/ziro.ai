@@ -4,6 +4,7 @@ Order of the start directory: last used folder -> the system "Videos"
 folder -> the home directory. (Passing an empty path makes the OS fall back
 to the working directory, i.e. the install folder for an installed app.)
 """
+
 from pathlib import Path
 
 from PySide6.QtCore import QSettings, QStandardPaths

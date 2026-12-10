@@ -80,7 +80,9 @@ class TitleBar(QFrame):
 
         self.device_label = QLabel()
         self.device_label.setObjectName("DeviceLabel")
-        self.device_label.setText("Device: " + ("CUDA" if ctranslate2.get_cuda_device_count() > 0 else "CPU"))
+        self.device_label.setText(
+            "Device: " + ("CUDA" if ctranslate2.get_cuda_device_count() > 0 else "CPU")
+        )
 
         self.min_btn = QPushButton()
         self.min_btn.setObjectName("MinButton")

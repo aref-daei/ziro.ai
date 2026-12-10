@@ -23,7 +23,13 @@ from .rules import ProcessingWindow
 class InspectorPanel(Panel):
     start_processing = Signal(AppConfig)
 
-    def __init__(self, window: ProcessingWindow, title: str, min_width: int | None = None, max_width: int | None = None):
+    def __init__(
+        self,
+        window: ProcessingWindow,
+        title: str,
+        min_width: int | None = None,
+        max_width: int | None = None,
+    ):
         Panel.__init__(self, min_width, max_width)
 
         self._window = window
@@ -54,7 +60,9 @@ class InspectorPanel(Panel):
         layout.addWidget(lang_row)
 
         # -------- Transcribe Accuracy --------
-        self.accuracy_combo = self._make_pill_combo(["Tiny", "Base", "Small", "Medium", "Large", "Turbo"])
+        self.accuracy_combo = self._make_pill_combo(
+            ["Tiny", "Base", "Small", "Medium", "Large", "Turbo"]
+        )
         self.accuracy_combo.setCurrentText("Base")
         layout.addWidget(
             self._make_label_row("Transcription accuracy:", self.accuracy_combo)
@@ -72,10 +80,14 @@ class InspectorPanel(Panel):
         self.deepl_key_edit.setPlaceholderText("XXXXXXXX-XXXX-XXXX-XXXX")
         self.deepl_key_edit.setEchoMode(QLineEdit.EchoMode.Password)
 
-        self.deepl_key_row = self._make_label_row("Auth key for DeepL:", self.deepl_key_edit)
+        self.deepl_key_row = self._make_label_row(
+            "Auth key for DeepL:", self.deepl_key_edit
+        )
         layout.addWidget(self.deepl_key_row)
 
-        self.translation_combo.currentTextChanged.connect(self._update_deepl_key_visibility)
+        self.translation_combo.currentTextChanged.connect(
+            self._update_deepl_key_visibility
+        )
         self._update_deepl_key_visibility(self.translation_combo.currentText())
 
         # -------- Add Subtitles Checkbox --------
@@ -114,8 +126,12 @@ class InspectorPanel(Panel):
 
         self.start_button.clicked.connect(self._on_start_clicked)
 
-        self._window.process_started.connect(lambda: self.start_button.setEnabled(False))
-        self._window.process_finished.connect(lambda: self.start_button.setEnabled(True))
+        self._window.process_started.connect(
+            lambda: self.start_button.setEnabled(False)
+        )
+        self._window.process_finished.connect(
+            lambda: self.start_button.setEnabled(True)
+        )
 
     def _make_row(self) -> QFrame:
         row = QFrame()
@@ -149,9 +165,7 @@ class InspectorPanel(Panel):
 
     def _update_checkbox_icon(self, checked: bool):
         if checked:
-            self.subtitle_toggle.setIcon(
-                qta.icon("mdi6.check-bold", color="#0b0b0c")
-            )
+            self.subtitle_toggle.setIcon(qta.icon("mdi6.check-bold", color="#0b0b0c"))
         else:
             self.subtitle_toggle.setIcon(QIcon())
 

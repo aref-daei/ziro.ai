@@ -104,7 +104,9 @@ class QueueRow(QFrame):
 
 
 class QueuePanel(Panel):
-    def __init__(self, title: str, min_width: int | None = None, max_width: int | None = None):
+    def __init__(
+        self, title: str, min_width: int | None = None, max_width: int | None = None
+    ):
         Panel.__init__(self, min_width, max_width)
 
         self._rows: dict[str, QueueRow] = {}

@@ -11,7 +11,6 @@ else:
 
 
 class FramelessResizeMixin(_MixinBase):
-
     _RESIZE_BORDER = 6
 
     _CURSOR_MAP = {

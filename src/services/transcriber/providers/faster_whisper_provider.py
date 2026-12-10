@@ -12,12 +12,21 @@ from ..interfaces import Transcriber
 def _is_network_error(exc: BaseException) -> bool:
     """huggingface_hub raises different exception types depending on its
     version (requests/httpx/own errors), so match by class name."""
-    markers = ("ConnectionError", "ConnectError", "Timeout", "LocalEntryNotFound",
-               "TransportError", "OfflineModeIsEnabled")
+    markers = (
+        "ConnectionError",
+        "ConnectError",
+        "Timeout",
+        "LocalEntryNotFound",
+        "TransportError",
+        "OfflineModeIsEnabled",
+    )
     while exc is not None:
         if any(m in c.__name__ for c in type(exc).__mro__ for m in markers):
             return True
-        exc = exc.__cause__ or exc.__context__
+        next_exc = exc.__cause__ or exc.__context__
+        if next_exc is None:
+            break
+        exc = next_exc
     return False
 
 
