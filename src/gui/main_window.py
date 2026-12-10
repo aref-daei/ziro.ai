@@ -1,7 +1,13 @@
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, Qt, QThread, QTimer, Signal
-from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent
+from PySide6.QtCore import QEvent, Qt, QThread, QTimer, QUrl, Signal
+from PySide6.QtGui import (
+    QCloseEvent,
+    QDesktopServices,
+    QDragEnterEvent,
+    QDragLeaveEvent,
+    QDropEvent,
+)
 from PySide6.QtNetwork import QNetworkInformation
 from PySide6.QtWidgets import (
     QMainWindow,
@@ -13,6 +19,7 @@ from PySide6.QtWidgets import (
 
 from core.app_checker import AppChecker
 from core.app_config import AppConfig
+from core.constants import PROJECT_LATEST_RELEASE_URL, PROJECT_VERSION
 from core.media import collect_videos, is_video_file
 from core.paths import PATHS
 from logger import Logger
@@ -81,7 +88,7 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
         splitter.addWidget(sidebar)
 
         # ---------- Center ----------
-        preview = PreviewPanel("Preview")
+        self.preview = preview = PreviewPanel("Preview")
         splitter.addWidget(preview)
 
         # ---------- Right ----------
@@ -123,10 +130,11 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
 
         title_bar.check_updates_requested.connect(self.app_checker.check_for_update)
         self.app_checker.update_checked.connect(self._on_update_checked)
+        self.app_checker.update_check_failed.connect(self._on_update_check_failed)
 
         self.app_checker.internet_checked.connect(self._on_internet_checked)
         sidebar.file_selected.connect(preview.load_video)
-        sidebar.file_removed.connect(lambda: preview.clear_preview())
+        sidebar.file_removed.connect(self._on_file_removed)
 
         inspector.start_processing.connect(
             lambda app_config: self._on_start_processing(
@@ -170,14 +178,6 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
             screen_geometry.center().y() - self.height() // 2,
         )
 
-    def _on_update_checked(self, has_update: bool) -> None:
-        if has_update:
-            QMessageBox.information(
-                self, "Update Available", "A new version is available!"
-            )
-        else:
-            QMessageBox.information(self, "No Update Available", "No update available.")
-
     # ------------------------------------------------------- connectivity
 
     def _setup_connectivity(self) -> None:
@@ -203,14 +203,42 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
         self.notification.emit("" if has_access else "No internet access")
 
     def _on_update_checked(self, has_update: bool) -> None:
-        if has_update:
+        if not has_update:
             QMessageBox.information(
-                self, "Update Available", "A new version is available!"
+                self,
+                "No Update Available",
+                f"You are using the latest version ({PROJECT_VERSION}).",
             )
-        else:
-            QMessageBox.information(self, "No Update Available", "No update available.")
+            return
+
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Information)
+        box.setWindowTitle("Update Available")
+        box.setText(
+            f"Version {self.app_checker.latest_version} is available "
+            f"(you have {PROJECT_VERSION})."
+        )
+        download = box.addButton("Download", QMessageBox.ButtonRole.AcceptRole)
+        box.addButton("Later", QMessageBox.ButtonRole.RejectRole)
+        box.exec()
+        if box.clickedButton() is download:
+            QDesktopServices.openUrl(QUrl(PROJECT_LATEST_RELEASE_URL))
+
+    def _on_update_check_failed(self) -> None:
+        # A failed check must not look like "you are up to date".
+        QMessageBox.warning(
+            self,
+            "Update check failed",
+            "Could not check for updates. Check your internet connection "
+            "and try again.",
+        )
 
     # ------------------------------------------------------- adding files
+
+    def _on_file_removed(self, path: str) -> None:
+        # Only reset the preview if the removed file is the one being shown
+        if self.preview.current_file == path:
+            self.preview.clear_preview()
 
     def _on_files_opened(self, paths: list[str]) -> None:
         self.sidebar.add_files(paths)
@@ -260,9 +288,15 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
         needs_translation = config.target_language[0] != "en"
         if needs_translation:
             if self._offline:
-                return "Translation needs an internet connection, but you appear to be offline."
+                return (
+                    "Translation needs an internet connection, "
+                    "but you appear to be offline."
+                )
             if config.translator[0] == "deepl" and not config.translator[1].strip():
-                return "Enter your DeepL authentication key, or choose another translation model."
+                return (
+                    "Enter your DeepL authentication key, "
+                    "or choose another translation model."
+                )
         return None
 
     def _on_start_processing(
