@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSizePolicy,
     QSlider,
+    QStackedWidget,
     QVBoxLayout,
 )
 
@@ -22,6 +23,8 @@ def _format_ms(ms: int) -> str:
 
 
 class PreviewPanel(Panel):
+    EMPTY_TEXT = "Select a video from the list to preview it"
+
     def __init__(self, title: str, min_width: int | None = None, max_width: int | None = None):
         Panel.__init__(self, min_width, max_width)
 
@@ -32,18 +35,26 @@ class PreviewPanel(Panel):
         title_label.setObjectName("PanelTitle")
         layout.addWidget(title_label)
 
-        # -------- Video surface --------
+        # -------- Stage: placeholder page / video page --------
         self.video_widget = QVideoWidget()
         self.video_widget.setObjectName("PreviewVideoWidget")
         self.video_widget.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        self.video_widget.hide()  # hidden until a video is actually loaded
-        layout.addWidget(self.video_widget, 1)
 
-        # Placeholder shown before any video has been picked in the sidebar
-        self.empty_label = QLabel("Select a video from the list to preview it")
+        # Placeholder shown before a video is picked, while it loads, or if
+        # it cannot be previewed
+        self.empty_label = QLabel(self.EMPTY_TEXT)
         self.empty_label.setObjectName("PreviewEmptyLabel")
         self.empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(self.empty_label, 1)
+        self.empty_label.setWordWrap(True)
+
+        self.stage = QStackedWidget()
+        self.stage.setObjectName("PreviewStage")
+        self.stage.addWidget(self.empty_label)
+        self.stage.addWidget(self.video_widget)
+        self.stage.setCurrentWidget(self.empty_label)
+        layout.addWidget(self.stage, 1)
+
+        self._waiting_for_frame = False
 
         # -------- Media player backend --------
         self.player = QMediaPlayer(self)
@@ -54,6 +65,9 @@ class PreviewPanel(Panel):
         self.player.positionChanged.connect(self._on_position_changed)
         self.player.durationChanged.connect(self._on_duration_changed)
         self.player.playbackStateChanged.connect(self._on_playback_state_changed)
+        self.player.mediaStatusChanged.connect(self._on_media_status_changed)
+        self.player.errorOccurred.connect(self._on_error)
+        self.video_widget.videoSink().videoFrameChanged.connect(self._on_video_frame)
 
         # -------- Controls row: play/pause, seek slider, time label --------
         controls_row = QHBoxLayout()
@@ -85,12 +99,41 @@ class PreviewPanel(Panel):
     # ------------------------------------------------------------ public API
 
     def load_video(self, file_path: str) -> None:
-        self.empty_label.hide()
-        self.video_widget.show()
+        # Go back to the placeholder first: the video page must stay hidden
+        # until the new file has produced a frame of its own.
+        self._waiting_for_frame = True
+        self.player.stop()
+        self.empty_label.setText("Loading preview...")
+        self.stage.setCurrentWidget(self.empty_label)
 
         self.player.setSource(QUrl.fromLocalFile(file_path))
         self.play_btn.setEnabled(True)
         self.position_slider.setEnabled(True)
+
+    # ------------------------------------------------------------ first frame
+
+    def _on_media_status_changed(self, status: QMediaPlayer.MediaStatus) -> None:
+        # A freshly loaded player renders nothing until it is played or paused.
+        # Pausing (unless the user already pressed play) decodes the first
+        # frame, which is what the preview should show.
+        if (
+            status == QMediaPlayer.MediaStatus.LoadedMedia
+            and self.player.playbackState() == QMediaPlayer.PlaybackState.StoppedState
+        ):
+            self.player.pause()
+
+    def _on_video_frame(self, frame) -> None:
+        if self._waiting_for_frame and frame.isValid():
+            self._waiting_for_frame = False
+            self.stage.setCurrentWidget(self.video_widget)
+            self.video_widget.update()
+
+    def _on_error(self, error, message: str) -> None:
+        self._waiting_for_frame = False
+        self.empty_label.setText(f"This file can't be previewed.\n{message}")
+        self.stage.setCurrentWidget(self.empty_label)
+        self.play_btn.setEnabled(False)
+        self.position_slider.setEnabled(False)
 
     # ------------------------------------------------------------ playback control
 
