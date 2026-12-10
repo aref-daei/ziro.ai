@@ -6,7 +6,7 @@ from PyInstaller.utils.hooks import collect_data_files
 block_cipher = None
 
 app_name = "Ziro.ai"
-version = "2.1.0-rc"
+version = "2.1.0"
 author = "Aref Daei"
 
 # -----------------------------

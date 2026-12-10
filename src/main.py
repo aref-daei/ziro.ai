@@ -2,7 +2,7 @@
 
 """
 Ziro.ai - AI-Powered Video Transcription, Translation & Subtitle Generation
-Version 2.1.0-rc
+Version 2.1.0
 Copyright (C) 2025-2026  Aref Daei
 
 This program is free software: you can redistribute it and/or modify

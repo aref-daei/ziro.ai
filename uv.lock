@@ -1023,7 +1023,7 @@ wheels = [
 
 [[package]]
 name = "ziro-ai"
-version = "2.1.0-rc"
+version = "2.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "av" },

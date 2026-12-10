@@ -1,6 +1,6 @@
 [project]
 name = "ziro-ai"
-version = "2.1.0-rc"
+version = "2.1.0"
 description = "Ziro.ai - AI-Powered Video Transcription, Translation & Subtitle Generation"
 readme = "README.md"
 requires-python = ">=3.12"
