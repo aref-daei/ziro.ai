@@ -91,8 +91,11 @@ class FileRow(QFrame):
 
 class SidebarPanel(Panel):
     file_selected = Signal(str)
+    file_removed = Signal(str)
 
-    def __init__(self, title: str, min_width: int | None = None, max_width: int | None = None):
+    def __init__(
+        self, title: str, min_width: int | None = None, max_width: int | None = None
+    ):
         Panel.__init__(self, min_width, max_width)
 
         self._active_row: FileRow | None = None
@@ -141,7 +144,7 @@ class SidebarPanel(Panel):
         return sum(1 for path in file_paths if self.add_file(path))
 
     def add_file(self, file_path: str) -> bool:
-        file_path = str(Path(file_path)) # normalize slashes
+        file_path = str(Path(file_path))  # normalize slashes
         if file_path in self.all_files():  # the same video twice makes no sense
             return False
         row = FileRow(file_path)
@@ -157,11 +160,19 @@ class SidebarPanel(Panel):
         return True
 
     def _remove_file(self, row: FileRow) -> None:
+        file_path = row.file_path
+
         self.file_rows.remove(row)
         self._list_layout.removeWidget(row)
+
         if row is self._active_row:
             self._active_row = None
+            self.file_removed.emit(file_path)
+
         row.deleteLater()
+
+        # if self._active_row is None and self.file_rows:
+        #     self._activate_row(self.file_rows[0])
 
     def _activate_row(self, row: FileRow) -> None:
         if self._active_row is not None:

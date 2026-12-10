@@ -126,6 +126,7 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
 
         self.app_checker.internet_checked.connect(self._on_internet_checked)
         sidebar.file_selected.connect(preview.load_video)
+        sidebar.file_removed.connect(lambda: preview.clear_preview())
 
         inspector.start_processing.connect(
             lambda app_config: self._on_start_processing(

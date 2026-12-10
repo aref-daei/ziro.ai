@@ -177,6 +177,23 @@ class PreviewPanel(Panel):
         self.play_btn.setEnabled(True)
         self.position_slider.setEnabled(True)
 
+    def clear_preview(self):
+        self.player.stop()
+        self.player.setSource(QUrl())
+
+        self.video_widget.clear()
+
+        self._waiting_for_frame = False
+
+        self.empty_label.setText("No video selected")
+        self.stage.setCurrentWidget(self.empty_label)
+
+        self.play_btn.setEnabled(False)
+        self.position_slider.setEnabled(False)
+
+        self.position_slider.setValue(0)
+        self.time_label.setText("00:00 / 00:00")
+
     # ------------------------------------------------------------ first frame
 
     def _on_media_status_changed(self, status: QMediaPlayer.MediaStatus) -> None:
