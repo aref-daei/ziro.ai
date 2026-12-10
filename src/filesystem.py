@@ -61,7 +61,7 @@ class FileHandler:
                     shutil.rmtree(item)
                 deleted_count += 1
             except Exception as e:
-                raise RuntimeError(f"Error deleting {item}: {e}")
+                raise RuntimeError(f"Error deleting {item}: {e}") from e
 
         return deleted_count
 
