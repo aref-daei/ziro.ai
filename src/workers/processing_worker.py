@@ -126,7 +126,7 @@ class ProcessingWorker(QObject):
                 break
 
             if not self._process_one(registry, translator, video_path):
-                self._cancel_remaining(files[index + 1:])
+                self._cancel_remaining(files[index + 1 :])
                 break
 
         self._transcriber = None  # free the model (and GPU memory)
@@ -207,7 +207,9 @@ class ProcessingWorker(QObject):
         # 4. Translation (40-80%) - real progress, cancellable
         if translator is not None:
             target_code, target_rtl = config.target_language
-            report = self._fraction_reporter(video_path, _TRANSCRIBE_END, _TRANSLATE_END)
+            report = self._fraction_reporter(
+                video_path, _TRANSCRIBE_END, _TRANSLATE_END
+            )
             texts = translator.translate(
                 [seg["text"] for seg in segments_en],
                 "en",
@@ -220,7 +222,7 @@ class ProcessingWorker(QObject):
             # 5. Target-language subtitles (same timing as the English ones)
             segments_tgt = [
                 {"text": text, "start": seg["start"], "end": seg["end"]}
-                for seg, text in zip(segments_en, texts)
+                for seg, text in zip(segments_en, texts, strict=True)
             ]
             srt_tgt = job_dir / f"{video_name}_{target_code}.srt"
             generator.generate_srt(segments_tgt, srt_tgt, target_rtl)
@@ -232,7 +234,8 @@ class ProcessingWorker(QObject):
         if config.subtitle_toggle:
             base = FileHandler.unique_base(output_dir, video_name, ["_subtitled.mkv"])
             registry.video_processor().add_subtitles(
-                video_path, {c: str(p) for c, p in tracks.items()},
+                video_path,
+                {c: str(p) for c, p in tracks.items()},
                 f"{base}_subtitled.mkv",
             )
         else:
