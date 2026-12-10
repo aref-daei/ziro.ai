@@ -2,8 +2,9 @@
 
 **Transcribe, translate, and generate subtitles for your videos with the power of AI.**
 
-![License](https://img.shields.io/badge/license-AGPL-white.svg)
-![Version](https://img.shields.io/badge/version-2.1-green.svg)
+![License](https://img.shields.io/badge/license-AGPL-ffffff.svg)
+![Version](https://img.shields.io/badge/version-2.1-c6f432.svg)
+![PySide6](https://img.shields.io/badge/UI-PySide6-41cd52.svg?logo=qt&logoColor=white)
 
 [Persian](/docs/README.fa.md)
 
