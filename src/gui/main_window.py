@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, Qt, QThread, QTimer, Signal
-from PySide6.QtGui import QCloseEvent
+from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent
 from PySide6.QtNetwork import QNetworkInformation
 from PySide6.QtWidgets import (
     QMainWindow,
@@ -13,12 +13,14 @@ from PySide6.QtWidgets import (
 
 from core.app_checker import AppChecker
 from core.app_config import AppConfig
+from core.media import collect_videos, is_video_file
 from core.paths import PATHS
 from logger import Logger
 from workers.processing_worker import ProcessingWorker
 
 from .widgets import (
     BottomBar,
+    DropOverlay,
     FramelessResizeMixin,
     InspectorPanel,
     PreviewPanel,
@@ -41,6 +43,7 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
         self.setMinimumSize(1000, 600)
         self.logger = Logger()
         self.setWindowFlag(Qt.WindowType.FramelessWindowHint)
+        self.setAcceptDrops(True)
 
         # =====================================================
         # Stage
@@ -48,6 +51,7 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
 
         central = QWidget()
         self.setCentralWidget(central)
+        self.drop_overlay = None  # created after the layout, so it sits on top
 
         root_layout = QVBoxLayout(central)
         root_layout.setContentsMargins(0, 0, 0, 0)
@@ -73,7 +77,7 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
         splitter = QSplitter(Qt.Orientation.Horizontal)
 
         # ---------- Left ----------
-        sidebar = SidebarPanel("Files", 300, 400)
+        self.sidebar = sidebar = SidebarPanel("Files", 300, 400)
         splitter.addWidget(sidebar)
 
         # ---------- Center ----------
@@ -112,17 +116,10 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
         # =====================================================
 
         self.app_checker = AppChecker()
+        self.drop_overlay = DropOverlay(central)
 
-        title_bar.open_file_requested.connect(
-            lambda paths: [sidebar.add_file(p) for p in paths]
-        )
-
-        VIDEO_EXTENSIONS = (".mp4", ".mkv", ".mov", ".avi", ".webm", ".flv", ".wmv")
-        title_bar.open_folder_requested.connect(
-            lambda folder: [sidebar.add_file(str(p))
-                            for p in Path(folder).iterdir()
-                            if p.is_file() and p.suffix.lower() in VIDEO_EXTENSIONS]
-        )
+        title_bar.open_file_requested.connect(self._on_files_opened)
+        title_bar.open_folder_requested.connect(self._on_folder_opened)
 
         title_bar.check_updates_requested.connect(self.app_checker.check_for_update)
         self.app_checker.update_checked.connect(self._on_update_checked)
@@ -205,6 +202,39 @@ class MainWindow(FramelessResizeMixin, QMainWindow):
             QMessageBox.information(self, "Update Available", "A new version is available!")
         else:
             QMessageBox.information(self, "No Update Available", "No update available.")
+
+    # ------------------------------------------------------- adding files
+
+    def _on_files_opened(self, paths: list[str]) -> None:
+        self.sidebar.add_files(paths)
+
+    def _on_folder_opened(self, folder: str) -> None:
+        self.sidebar.add_files(collect_videos([folder]))
+
+    @staticmethod
+    def _local_paths(mime) -> list[str]:
+        return [u.toLocalFile() for u in mime.urls() if u.isLocalFile()]
+
+    def dragEnterEvent(self, event: QDragEnterEvent) -> None:
+        # Accept only drags that contain a video or a folder, so the cursor
+        # shows "not allowed" for anything else.
+        if event.mimeData().hasUrls() and any(
+            Path(p).is_dir() or is_video_file(p)
+            for p in self._local_paths(event.mimeData())
+        ):
+            event.acceptProposedAction()
+            self.drop_overlay.show_overlay()
+        else:
+            event.ignore()
+
+    def dragLeaveEvent(self, event: QDragLeaveEvent) -> None:
+        self.drop_overlay.hide()
+        event.accept()
+
+    def dropEvent(self, event: QDropEvent) -> None:
+        self.drop_overlay.hide()
+        self.sidebar.add_files(collect_videos(self._local_paths(event.mimeData())))
+        event.acceptProposedAction()
 
     # ------------------------------------------------------------ processing
 
