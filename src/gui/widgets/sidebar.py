@@ -1,10 +1,10 @@
 import os
+from pathlib import Path
 
 import qtawesome as qta
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QIcon, QMouseEvent
 from PySide6.QtWidgets import (
-    QFileDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -15,9 +15,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .panel import Panel
+from gui.file_dialogs import pick_video_files
 
-VIDEO_FILE_FILTER = "Video Files (*.mp4 *.mkv *.mov *.avi *.webm *.flv *.wmv)"
+from .panel import Panel
 
 
 class FileRow(QFrame):
@@ -134,18 +134,16 @@ class SidebarPanel(Panel):
     # ------------------------------------------------------------ actions
 
     def _on_add_clicked(self) -> None:
-        file_paths, _ = QFileDialog.getOpenFileNames(
-            self,
-            "Select video files",
-            "",
-            VIDEO_FILE_FILTER,
-        )
-        for file_path in file_paths:
-            self.add_file(file_path)
+        self.add_files(pick_video_files(self))
 
-    def add_file(self, file_path: str) -> None:
+    def add_files(self, file_paths: list[str]) -> int:
+        """Add several videos; returns how many were really new."""
+        return sum(1 for path in file_paths if self.add_file(path))
+
+    def add_file(self, file_path: str) -> bool:
+        file_path = str(Path(file_path)) # normalize slashes
         if file_path in self.all_files():  # the same video twice makes no sense
-            return
+            return False
         row = FileRow(file_path)
         row.remove_btn.clicked.connect(lambda: self._remove_file(row))
         row.preview_requested.connect(lambda: self._activate_row(row))
@@ -156,6 +154,7 @@ class SidebarPanel(Panel):
 
         if self._active_row is None:
             self._activate_row(row)
+        return True
 
     def _remove_file(self, row: FileRow) -> None:
         self.file_rows.remove(row)

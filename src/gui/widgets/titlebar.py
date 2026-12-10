@@ -3,7 +3,6 @@ import qtawesome as qta
 from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QMouseEvent, QPixmap
 from PySide6.QtWidgets import (
-    QFileDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -21,9 +20,9 @@ from core.constants import (
     PROJECT_VERSION,
 )
 from core.paths import PATHS
+from gui.file_dialogs import pick_folder, pick_video_files
 
 ICONS_COLOR = "#ffffff"
-VIDEO_FILE_FILTER = "Video Files (*.mp4 *.mkv *.mov *.avi *.webm *.flv *.wmv)"
 
 
 class TitleBar(QFrame):
@@ -136,14 +135,12 @@ class TitleBar(QFrame):
         self.help_menu_btn.setMenu(menu)
 
     def _on_open_file(self) -> None:
-        file_paths, _ = QFileDialog.getOpenFileNames(
-            self, "Open Video Files", "", VIDEO_FILE_FILTER
-        )
+        file_paths = pick_video_files(self, "Open Video Files")
         if file_paths:
             self.open_file_requested.emit(file_paths)
 
     def _on_open_folder(self) -> None:
-        folder_path = QFileDialog.getExistingDirectory(self, "Open Folder")
+        folder_path = pick_folder(self, "Open Folder")
         if folder_path:
             self.open_folder_requested.emit(folder_path)
 
