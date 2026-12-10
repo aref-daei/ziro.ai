@@ -5,7 +5,8 @@ from .paths import PATHS
 # Default settings
 DEBUG = False
 MAX_TRANSLATION_LENGTH = 512
-BATCH_SIZE = 8
+BATCH_SIZE = 8  # texts per offline-translation request
+API_BATCH_SIZE = 25  # texts per online-translation request
 MAX_WORKERS = 3
 AUDIO_RATE = 16000
 MAX_SUBTITLE_LENGTH = 42
@@ -14,6 +15,7 @@ _DEFAULTS = {
     "DEBUG": DEBUG,
     "MAX_TRANSLATION_LENGTH": MAX_TRANSLATION_LENGTH,
     "BATCH_SIZE": BATCH_SIZE,
+    "API_BATCH_SIZE": API_BATCH_SIZE,
     "MAX_WORKERS": MAX_WORKERS,
     "AUDIO_RATE": AUDIO_RATE,
     "MAX_SUBTITLE_LENGTH": MAX_SUBTITLE_LENGTH,
@@ -63,6 +65,7 @@ _config = load_config(PATHS["config"] / "config.yml")
 DEBUG = _config["DEBUG"]
 MAX_TRANSLATION_LENGTH = _config["MAX_TRANSLATION_LENGTH"]
 BATCH_SIZE = _config["BATCH_SIZE"]
+API_BATCH_SIZE = _config["API_BATCH_SIZE"]
 MAX_WORKERS = _config["MAX_WORKERS"]
 AUDIO_RATE = _config["AUDIO_RATE"]
 MAX_SUBTITLE_LENGTH = _config["MAX_SUBTITLE_LENGTH"]
