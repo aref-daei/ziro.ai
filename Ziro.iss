@@ -28,7 +28,7 @@ SolidCompression=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 
-OutputBaseFilename=ZiroSetup-x64-2.1.0
+OutputBaseFilename=ZiroSetup-2.1.0-x64
 OutputDir=Releases
 PrivilegesRequired=admin
 PrivilegesRequiredOverridesAllowed=dialog
