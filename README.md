@@ -8,7 +8,7 @@
 
 [Persian](/docs/README.fa.md)
 
-[How It Works](#how-it-works) - [Prerequisites](#prerequisites) - [Installation Guide](#installation-guide) - [Future Development](#future-development) - [Contributing](#contributing) - [License](#license)
+[How It Works](#how-it-works) - [Prerequisites](#prerequisites) - [Installation Guide](#installation-guide) - [Contributing](#contributing) - [License](#license)
 
 Ziro is an all-in-one subtitle automation tool powered by advanced AI. It seamlessly handles the entire workflow - from accurately transcribing speech in your favorite videos and translating it into any language, to synchronizing the text and burning the final subtitles directly onto your video - delivering a ready-to-share, subtitled file in just a few clicks.
 
@@ -47,9 +47,31 @@ Getting started with Ziro is quick and straightforward. Follow the steps below b
 4. **You're All Set!**  
    After installation, Ziro will launch automatically, and you can start generating subtitles for your favorite videos in any language with just a few clicks.
 
-### Linux & macOS
+### Linux Installation
 
-*Support for Linux and macOS is coming soon.*
+1. **Download the AppImage**  
+   Download the latest version of Ziro (`.AppImage` file) from the [latest release](https://github.com/aref-daei/ziro.ai/releases/latest) page.
+
+2. **Make It Executable**  
+   Open a terminal in the download folder and run the following command:
+
+   ```bash
+   chmod +x Ziro.ai-2.1.0-x64.AppImage
+   ```
+
+3. **Run Ziro**  
+   Double-click the AppImage file or launch it from the terminal:
+
+   ```bash
+   ./Ziro.ai-2.1.0-x64.AppImage
+   ```
+
+4. **You're All Set!**  
+   Ziro will launch, and you can start generating subtitles for your favorite videos in any language with just a few clicks.
+
+### macOS Installation
+
+*Support for macOS is coming soon.*
 
 ### Important Notes Before You Start
 
@@ -66,9 +88,10 @@ On your first run, the selected models will be downloaded **automatically in the
 | :-----------------: |:--------------:|
 |        Tiny         |     70 MB      |
 |        Base         |     140 MB     |
-|        Small        |     460 MB     |
-|       Medium        |     1.4 GB     |
-|        Large        |     2.8 GB     |
+|        Small        |     480 MB     |
+|       Medium        |     1.5 GB     |
+|        Large        |     3.1 GB     |
+|        Turbo        |     1.6 GB     |
 
 | Translation Model | Size (approx.) |
 | :---------------: | :------------: |
