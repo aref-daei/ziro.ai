@@ -194,7 +194,9 @@ class ProcessingWorker(QObject):
             ),
             should_stop=self.is_stop_requested,
         )
+        self._check_stop()
         segments_en = transcriber.get_segments(transcription)
+        self._check_stop()
         self.progress.emit(video_path, _TRANSCRIBE_END)
 
         # 3. English subtitles
