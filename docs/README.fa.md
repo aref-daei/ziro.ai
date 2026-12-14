@@ -2,9 +2,12 @@
 
 **ویدیوهای خود را با قدرت هوش مصنوعی رونویسی، ترجمه و زیرنویس‌گذاری کنید.**
 
-![License](https://img.shields.io/badge/license-AGPL-ffffff.svg)
 ![Version](https://img.shields.io/badge/version-2.1-c6f432.svg)
-![PySide6](https://img.shields.io/badge/PySide6-41cd52.svg?logo=qt&logoColor=white)
+![License](https://img.shields.io/badge/license-AGPL-ffffff.svg)
+![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey.svg)
+![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg?logo=python&logoColor=white)
+![PySide6](https://img.shields.io/badge/UI-PySide6-41cd52.svg?logo=qt&logoColor=white)
+![Faster Whisper](https://img.shields.io/badge/ASR-Faster--Whisper-6B4FBB.svg)
 
 ![Ziro.ai Hero](/docs/ziro-hero.jpg)
 
