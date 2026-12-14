@@ -176,6 +176,28 @@ def test_stop_during_transcription(monkeypatch):
     assert r.finished == 1 and not r.errors
 
 
+def test_stop_after_final_transcription_segment_skips_remaining_stages(monkeypatch):
+    class StoppedAtTranscriptionBoundary(FakeTranscriber):
+        def transcribe(self, audio, language, on_progress=None, should_stop=None):
+            result = super().transcribe(audio, language, on_progress, should_stop)
+            worker.request_stop()
+            return result
+
+        def get_segments(self, _):
+            pytest.fail("segments must not be processed after Stop")
+
+    monkeypatch.setattr(
+        pw,
+        "ServiceRegistry",
+        make_registry(transcriber_cls=StoppedAtTranscriptionBoundary),
+    )
+    worker, r = run(["/v/1.mp4", "/v/2.mp4"])
+    worker.run()
+
+    assert r.final("/v/1.mp4") == r.final("/v/2.mp4") == QueueStatus.CANCELLED
+    assert r.finished == 1 and not r.errors
+
+
 def test_unexpected_crash_still_emits_finished(monkeypatch):
     class Boom:
         def __init__(self, cfg):
@@ -190,7 +212,7 @@ def test_unexpected_crash_still_emits_finished(monkeypatch):
 def test_model_load_failure_is_fatal(monkeypatch):
     from core.exceptions import TranscriptionError
 
-    class BadLoad:
+    class BadLoad(FakeTranscriber):
         def __init__(self):
             raise TranscriptionError("cuda missing")
 
