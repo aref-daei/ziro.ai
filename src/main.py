@@ -21,7 +21,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 Contact: aref.daei@outlook.com
 """
 
-from app.bootstrap import run
+import multiprocessing
 
 if __name__ == "__main__":
+    multiprocessing.freeze_support()
+
+    from app.bootstrap import run
+
     raise SystemExit(run())
