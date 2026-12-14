@@ -4,7 +4,9 @@
 
 ![License](https://img.shields.io/badge/license-AGPL-ffffff.svg)
 ![Version](https://img.shields.io/badge/version-2.1-c6f432.svg)
-![PySide6](https://img.shields.io/badge/UI-PySide6-41cd52.svg?logo=qt&logoColor=white)
+![PySide6](https://img.shields.io/badge/PySide6-41cd52.svg?logo=qt&logoColor=white)
+
+![Ziro.ai Hero](/docs/ziro-hero.jpg)
 
 [انگلیسی](/README.md)
 
