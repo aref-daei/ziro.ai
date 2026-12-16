@@ -1,7 +1,8 @@
+/* ---------- Menus (popups) ---------- */
 QMenu {
-    background-color: #2a2a2a;
-    color: #eeeeee;
-    border: 1px solid #3a3a3a;
+    background-color: #1c1c1d;
+    color: #ffffff;
+    border: 1px solid #414142;
     border-radius: 8px;
     padding: 6px;
 }
@@ -9,29 +10,49 @@ QMenu {
 QMenu::item {
     padding: 8px 20px;
     border-radius: 4px;
+    background: transparent;
 }
 
 QMenu::item:selected {
-    background-color: #54C750;
-    color: white;
+    background-color: #303a14;
+    color: #c6f432;
+}
+
+QMenu::item:pressed {
+    background-color: #3f4d17;
+    color: #c6f432;
+}
+
+QMenu::item:disabled {
+    background: transparent;
+    color: #545455;
+}
+
+QMenu::separator {
+    height: 1px;
+    background: #2b2b2c;
+    margin: 6px 8px;
 }
 
 QMenu::icon {
     width: 0px;
 }
 
+/* ---------- Title bar ---------- */
 #TitleBar {
-    background-color: #060C06;
-    border-bottom: 1px solid #2D2D2D;
+    background-color: #0b0b0c;
+    border-bottom: 1px solid #2b2b2c;
 }
 
 #LogoLabel {
     padding: 0px 15px 0px 15px;
 }
 
+/* Menu buttons: no background in normal state */
 #MenuButton {
     background: transparent;
-    color: #F0F2F0;
+    color: #ffffff;
+    border: none;
     border-radius: 0px;
     padding: 12px 10px;
 }
@@ -42,34 +63,60 @@ QMenu::icon {
     height: 0px;
 }
 
-#Notice {
-    color: #9A9472;
+#MenuButton:hover {
+    background: #262627;
+    color: #ffffff;
+}
+
+#MenuButton:pressed, #MenuButton:open {
+    background: #1c1c1d;
+    color: #c6f432;
+}
+
+#MenuButton:disabled {
     background: transparent;
-    border: 1px solid #9A9472;
+    color: #545455;
+}
+
+/* ---------- Status pills ---------- */
+#Notice {
+    color: #c6f432;
+    background: transparent;
+    border: 1px solid #c6f432;
     border-radius: 15px;
     padding: 0px 14px;
     margin: 6px 10px 6px 10px;
 }
 
 #DeviceLabel {
-    color: #9A9A9A;
+    color: #b6b6b7;
     background: transparent;
-    border: 1px solid #9A9A9A;
+    border: 1px solid #414142;
     border-radius: 15px;
     padding: 0px 14px;
     margin: 6px 20px 6px 10px;
 }
 
+/* ---------- Window buttons (special cases) ---------- */
 #MinButton, #MaxButton, #CloseButton {
     background: transparent;
+    border: none;
     border-radius: 0px;
     padding: 0px;
 }
 
-#MenuButton:hover, #MinButton:hover, #MaxButton:hover {
-    background-color: #2D2D2D;
+#MinButton:hover, #MaxButton:hover {
+    background-color: #262627;
+}
+
+#MinButton:pressed, #MaxButton:pressed {
+    background-color: #414142;
 }
 
 #CloseButton:hover {
     background-color: #E81123;
+}
+
+#CloseButton:pressed {
+    background-color: #C50F1F;
 }

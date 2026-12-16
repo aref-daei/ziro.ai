@@ -1,4 +1,5 @@
 from .bottombar import BottomBar
+from .drop_overlay import DropOverlay
 from .frameless_resize import FramelessResizeMixin
 from .inspector import InspectorPanel
 from .panel import Panel

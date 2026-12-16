@@ -2,6 +2,8 @@
 /dist
 /build
 /Releases
+/AppDir
+/linuxdeploy*
 
 # IDEs and editors
 /.idea
@@ -12,3 +14,8 @@
 
 # output directory
 /Data
+
+# Cache files
+__pycache__
+.pytest_cache
+.ruff_cache

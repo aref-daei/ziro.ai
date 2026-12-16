@@ -1,7 +1,5 @@
-from __future__ import annotations
-
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QProgressBar
+from PySide6.QtWidgets import QLabel, QProgressBar, QVBoxLayout, QWidget
 
 
 class SplashScreen(QWidget):
@@ -47,34 +45,32 @@ class SplashScreen(QWidget):
         self._apply_style()
 
     def _apply_style(self) -> None:
-        self.setStyleSheet(
-            """
+        self.setStyleSheet("""
             #SplashScreen {
-                background-color: #060C06;
-                border: 1px solid #2D2D2D;
+                background-color: #0b0b0c;
+                border: 1px solid #2b2b2c;
                 border-radius: 6px;
             }
             #SplashTitle {
-                color: #F0F2F0;
+                color: #ffffff;
                 font-size: 22px;
                 font-weight: 600;
                 margin-bottom: 14px;
             }
             #SplashStatus {
-                color: #9A9A9A;
+                color: #b6b6b7;
                 font-size: 12px;
             }
             #SplashProgress {
-                background-color: #2D2D2D;
+                background-color: #2b2b2c;
                 border: none;
                 border-radius: 2px;
             }
             #SplashProgress::chunk {
-                background-color: #54C750;
+                background-color: #c6f432;
                 border-radius: 2px;
             }
-            """
-        )
+            """)
 
     def center_on_screen(self, screen_geometry) -> None:
         self.move(

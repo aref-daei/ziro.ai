@@ -1,1 +1,1 @@
-from .whisper_provider import WhisperTranscriber
+from .faster_whisper_provider import FasterWhisperTranscriber

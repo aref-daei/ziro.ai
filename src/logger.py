@@ -1,22 +1,23 @@
 import logging
 from datetime import datetime
 
-from core.settings import PROJECT_NAME, DEBUG
+from core.constants import PROJECT_NAME
 from core.paths import PATHS
+from core.settings import DEBUG
 
 
 def _build_logger(name: str) -> logging.Logger:
     """Create and configure the underlying logger instance."""
     logger = logging.getLogger(name)
 
-    if not DEBUG:
-        logger.disabled = True
-        return logger
+    # if not DEBUG:
+    #     logger.disabled = True
+    #     return logger
 
     if logger.handlers:
         return logger
 
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.DEBUG if DEBUG else logging.ERROR)
     logger.propagate = False
 
     log_file = PATHS["logs"] / f"log_{datetime.now().strftime('%Y%m%d')}.log"
@@ -74,3 +75,7 @@ class Logger:
 
     def debug(self, message: str) -> None:
         self._logger.debug(message)
+
+    def exception(self, message: str) -> None:
+        """Log an error together with the current traceback."""
+        self._logger.exception(message)

@@ -1,43 +1,35 @@
-from __future__ import annotations
-
+import ctranslate2
 import qtawesome as qta
-import torch
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
-    QVBoxLayout,
+    QComboBox,
+    QFrame,
     QHBoxLayout,
     QLabel,
-    QFrame,
-    QComboBox,
     QLineEdit,
     QPushButton,
-    QSizePolicy, QMainWindow,
+    QSizePolicy,
+    QVBoxLayout,
 )
 
 from core.app_config import AppConfig
-from .panel import Panel
+from core.languages import LANGUAGES
 
-# LANGUAGES: dict {"Language": ("lang_code", is_rtl: True/False)}
-LANGUAGES = {
-    "Persian": ("fa", True),
-    "English": ("en", False),
-    "French": ("fr", False),
-    "Chinese": ("zh", False),
-    "Hindi": ("hi", False),
-    "Spanish": ("es", False),
-    "Arabic": ("ar", True),
-    "Bengali": ("bn", False),
-    "Portuguese": ("pt", False),
-    "Russian": ("ru", False),
-    "Japanese": ("ja", False)
-}
+from .panel import Panel
+from .rules import ProcessingWindow
 
 
 class InspectorPanel(Panel):
     start_processing = Signal(AppConfig)
 
-    def __init__(self, window: QMainWindow, title: str, min_width: int = None, max_width: int = None):
+    def __init__(
+        self,
+        window: ProcessingWindow,
+        title: str,
+        min_width: int | None = None,
+        max_width: int | None = None,
+    ):
         Panel.__init__(self, min_width, max_width)
 
         self._window = window
@@ -68,7 +60,10 @@ class InspectorPanel(Panel):
         layout.addWidget(lang_row)
 
         # -------- Transcribe Accuracy --------
-        self.accuracy_combo = self._make_pill_combo(["Tiny", "Base", "Small", "Medium", "Large"])
+        self.accuracy_combo = self._make_pill_combo(
+            ["Tiny", "Base", "Small", "Medium", "Large", "Turbo"]
+        )
+        self.accuracy_combo.setCurrentText("Base")
         layout.addWidget(
             self._make_label_row("Transcription accuracy:", self.accuracy_combo)
         )
@@ -85,10 +80,14 @@ class InspectorPanel(Panel):
         self.deepl_key_edit.setPlaceholderText("XXXXXXXX-XXXX-XXXX-XXXX")
         self.deepl_key_edit.setEchoMode(QLineEdit.EchoMode.Password)
 
-        self.deepl_key_row = self._make_label_row("Auth key for DeepL:", self.deepl_key_edit)
+        self.deepl_key_row = self._make_label_row(
+            "Auth key for DeepL:", self.deepl_key_edit
+        )
         layout.addWidget(self.deepl_key_row)
 
-        self.translation_combo.currentTextChanged.connect(self._update_deepl_key_visibility)
+        self.translation_combo.currentTextChanged.connect(
+            self._update_deepl_key_visibility
+        )
         self._update_deepl_key_visibility(self.translation_combo.currentText())
 
         # -------- Add Subtitles Checkbox --------
@@ -127,8 +126,12 @@ class InspectorPanel(Panel):
 
         self.start_button.clicked.connect(self._on_start_clicked)
 
-        self._window.process_started.connect(lambda: self.start_button.setEnabled(False))
-        self._window.process_finished.connect(lambda: self.start_button.setEnabled(True))
+        self._window.process_started.connect(
+            lambda: self.start_button.setEnabled(False)
+        )
+        self._window.process_finished.connect(
+            lambda: self.start_button.setEnabled(True)
+        )
 
     def _make_row(self) -> QFrame:
         row = QFrame()
@@ -162,9 +165,7 @@ class InspectorPanel(Panel):
 
     def _update_checkbox_icon(self, checked: bool):
         if checked:
-            self.subtitle_toggle.setIcon(
-                qta.icon("mdi6.check-bold", color="#f0f2f0")
-            )
+            self.subtitle_toggle.setIcon(qta.icon("mdi6.check-bold", color="#0b0b0c"))
         else:
             self.subtitle_toggle.setIcon(QIcon())
 
@@ -179,7 +180,7 @@ class InspectorPanel(Panel):
                 self.translation_combo.currentText().lower().split()[0],
                 self.deepl_key_edit.text(),
             ),
-            "cuda" if torch.cuda.is_available() else "cpu",
+            "cuda" if ctranslate2.get_cuda_device_count() > 0 else "cpu",
             self.subtitle_toggle.isChecked(),
         )
 

@@ -6,7 +6,7 @@ from PyInstaller.utils.hooks import collect_data_files
 block_cipher = None
 
 app_name = "Ziro.ai"
-version = "2.0.0"
+version = "2.1.0"
 author = "Aref Daei"
 
 # -----------------------------
@@ -14,7 +14,7 @@ author = "Aref Daei"
 # -----------------------------
 datas = []
 datas += [("src/assets", "assets")]
-datas += collect_data_files("whisper")
+datas += collect_data_files("faster_whisper")
 
 # -----------------------------
 # Excludes

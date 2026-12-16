@@ -1,22 +1,73 @@
+/* Stop: destructive action - red tinted (the only non-palette color, kept for safety/meaning) */
 #Stop {
+    background: #2b1515;
+    color: #ff6b63;
+    border: 1px solid transparent;
     padding-right: 60px;
     padding-left: 60px;
 }
 
+#Stop:hover {
+    background: #3a1b1b;
+    color: #ff7f78;
+}
+
+#Stop:pressed {
+    background: #4a2020;
+    color: #ff6b63;
+}
+
+#Stop:disabled {
+    background: #1c1c1d;
+    color: #545455;
+}
+
+/* Open output: lime outline */
 #OpenOutput {
     background: transparent;
-    color: #54C750;
-    border: 1px solid #54C750;
+    color: #c6f432;
+    border: 1px solid #c6f432;
 }
 
 #OpenOutput:hover {
-    background: #193D18;
+    background: #212811;
+    color: #d1f65b;
+    border-color: #d1f65b;
 }
 
+#OpenOutput:pressed {
+    background: #303a14;
+    color: #a8cf2a;
+    border-color: #a8cf2a;
+}
+
+#OpenOutput:disabled {
+    background: transparent;
+    color: #545455;
+    border-color: #2b2b2c;
+}
+
+/* Logs: low-importance action - dim outline */
 #Logs {
-    background: #F0F2F0;
+    background: transparent;
+    color: #b6b6b7;
+    border: 1px solid #414142;
 }
 
 #Logs:hover {
-    background: #ffffff;
+    background: #1c1c1d;
+    color: #ffffff;
+    border-color: #797979;
+}
+
+#Logs:pressed {
+    background: #262627;
+    color: #ffffff;
+    border-color: #797979;
+}
+
+#Logs:disabled {
+    background: transparent;
+    color: #545455;
+    border-color: #2b2b2c;
 }

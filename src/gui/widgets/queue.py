@@ -1,20 +1,19 @@
-from __future__ import annotations
-
 import os
 
 import qtawesome as qta
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QVBoxLayout,
+    QFrame,
     QHBoxLayout,
     QLabel,
-    QFrame,
     QProgressBar,
     QScrollArea,
+    QVBoxLayout,
     QWidget,
 )
 
 from core.queue_status import QueueStatus
+
 from .panel import Panel
 
 
@@ -27,8 +26,7 @@ class QueueRow(QFrame):
         self.file_path = file_path
         self._status = QueueStatus.QUEUED
 
-        # Same row background as InspectorPanel/SidebarPanel for a consistent look
-        self.setObjectName("InspectorRow")
+        self.setObjectName("QueueRow")
         self.setFixedWidth(200)
 
         layout = QVBoxLayout(self)
@@ -36,7 +34,7 @@ class QueueRow(QFrame):
         layout.setSpacing(6)
 
         self.name_label = QLabel()
-        self.name_label.setObjectName("InspectorLabel")
+        self.name_label.setObjectName("QueueName")
         self.name_label.setToolTip(file_path)
         self._set_elided_name(os.path.basename(file_path))
 
@@ -79,23 +77,24 @@ class QueueRow(QFrame):
         if self._status == QueueStatus.PROCESSING:
             self.status_text.setText(f"Processing {percent}%")
 
+    def set_error(self, message: str) -> None:
+        """Explain a failure: shown as a tooltip on the status area."""
+        for widget in (self.status_icon, self.status_text):
+            widget.setToolTip(message)
+
     def set_status(self, status: QueueStatus) -> None:
         self._status = status
 
         icon_by_status = {
-            QueueStatus.QUEUED: ("mdi6.clock-outline", "#999999", "Queued"),
+            QueueStatus.QUEUED: ("mdi6.clock-outline", "#797979", "Queued"),
             QueueStatus.PROCESSING: (
                 "mdi6.progress-clock",
-                "#54C750",
+                "#c6f432",
                 f"Processing {self.progress_bar.value()}%",
             ),
-            QueueStatus.DONE: ("mdi6.check-circle", "#54C750", "Done"),
-            QueueStatus.FAILED: ("mdi6.alert-circle", "#e05c5c", "Failed"),
-            QueueStatus.CANCELLED: (
-                "mdi6.cancel",
-                "#F0AD4E",
-                "Cancelled",
-            ),
+            QueueStatus.DONE: ("mdi6.check-circle", "#ffffff", "Done"),
+            QueueStatus.FAILED: ("mdi6.alert-circle", "#ff6b63", "Failed"),
+            QueueStatus.CANCELLED: ("mdi6.cancel", "#b6b6b7", "Cancelled"),
         }
         icon_name, color, text = icon_by_status[status]
 
@@ -105,7 +104,9 @@ class QueueRow(QFrame):
 
 
 class QueuePanel(Panel):
-    def __init__(self, title: str, min_width: int = None, max_width: int = None):
+    def __init__(
+        self, title: str, min_width: int | None = None, max_width: int | None = None
+    ):
         Panel.__init__(self, min_width, max_width)
 
         self._rows: dict[str, QueueRow] = {}
@@ -161,6 +162,12 @@ class QueuePanel(Panel):
         row = self._rows.get(file_path)
         if row is not None:
             row.set_progress(percent)
+
+    def set_error(self, file_path: str, message: str) -> None:
+        """Attach the failure reason to one file's card."""
+        row = self._rows.get(file_path)
+        if row is not None:
+            row.set_error(message)
 
     def set_status(self, file_path: str, status: QueueStatus) -> None:
         """Move one file to a new status (queued/processing/done/failed)."""

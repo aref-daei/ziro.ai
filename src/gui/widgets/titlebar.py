@@ -1,25 +1,28 @@
-from __future__ import annotations
-
+import ctranslate2
 import qtawesome as qta
-import torch
-from PySide6.QtCore import Qt, QPoint, Signal
+from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QMouseEvent, QPixmap
 from PySide6.QtWidgets import (
+    QFrame,
     QHBoxLayout,
     QLabel,
-    QPushButton,
-    QFrame,
-    QWidget,
     QMenu,
-    QFileDialog,
-    QMessageBox, QLayout,
+    QMessageBox,
+    QPushButton,
+    QWidget,
 )
 
-from core.constants import PROJECT_NAME, PROJECT_DESCRIPTION, PROJECT_VERSION, PROJECT_LICENSE, PROJECT_URL
+from core.constants import (
+    PROJECT_DESCRIPTION,
+    PROJECT_LICENSE,
+    PROJECT_NAME,
+    PROJECT_URL,
+    PROJECT_VERSION,
+)
 from core.paths import PATHS
+from gui.file_dialogs import pick_folder, pick_video_files
 
-ICONS_COLOR = "#F0F2F0"
-VIDEO_FILE_FILTER = "Video Files (*.mp4 *.mkv *.mov *.avi *.webm *.flv *.wmv)"
+ICONS_COLOR = "#ffffff"
 
 
 class TitleBar(QFrame):
@@ -77,7 +80,9 @@ class TitleBar(QFrame):
 
         self.device_label = QLabel()
         self.device_label.setObjectName("DeviceLabel")
-        self.device_label.setText("Device: " + ("CUDA" if torch.cuda.is_available() else "CPU"))
+        self.device_label.setText(
+            "Device: " + ("CUDA" if ctranslate2.get_cuda_device_count() > 0 else "CPU")
+        )
 
         self.min_btn = QPushButton()
         self.min_btn.setObjectName("MinButton")
@@ -132,14 +137,12 @@ class TitleBar(QFrame):
         self.help_menu_btn.setMenu(menu)
 
     def _on_open_file(self) -> None:
-        file_paths, _ = QFileDialog.getOpenFileNames(
-            self, "Open Video Files", "", VIDEO_FILE_FILTER
-        )
+        file_paths = pick_video_files(self, "Open Video Files")
         if file_paths:
             self.open_file_requested.emit(file_paths)
 
     def _on_open_folder(self) -> None:
-        folder_path = QFileDialog.getExistingDirectory(self, "Open Folder")
+        folder_path = pick_folder(self, "Open Folder")
         if folder_path:
             self.open_folder_requested.emit(folder_path)
 
@@ -157,7 +160,8 @@ class TitleBar(QFrame):
                 <p>Licensed under {PROJECT_LICENSE}</p>
                 <p>
                     <b>Source Code</b><br>
-                    <a href="https://{PROJECT_URL}">{PROJECT_URL}</a>
+                    <a href="https://{PROJECT_URL}"
+                       style="color:#c6f432">{PROJECT_URL}</a>
                 </p>
             </div>
         """)
@@ -169,10 +173,17 @@ class TitleBar(QFrame):
     def toggle_maximize(self) -> None:
         if self._window.isMaximized():
             self._window.showNormal()
-            self.max_btn.setIcon(qta.icon("mdi6.window-maximize", color=ICONS_COLOR))
         else:
             self._window.showMaximized()
-            self.max_btn.setIcon(qta.icon("mdi6.window-restore", color=ICONS_COLOR))
+        self.sync_maximize_icon()
+
+    def sync_maximize_icon(self) -> None:
+        name = (
+            "mdi6.window-restore"
+            if self._window.isMaximized()
+            else "mdi6.window-maximize"
+        )
+        self.max_btn.setIcon(qta.icon(name, color=ICONS_COLOR))
 
     # -------------------------------------------------- Moving with the mouse
 

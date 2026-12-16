@@ -1,13 +1,30 @@
 #Panel {
-    background: #1E1E1E;
-    border: 1px solid #2D2D2D;
+    background: #121213;
+    border: 1px solid #2b2b2c;
     border-radius: 6px;
 }
 #PanelTitle {
-    color: #F0F2F0;
+    color: #ffffff;
     font-size: 15px;
     font-weight: bold;
 }
+
+/* Add: lime tinted (no border) */
 #AddButton {
     padding: 4px 8px;
+    background: #212811;
+    color: #c6f432;
+    border: 1px solid transparent;
+}
+#AddButton:hover {
+    background: #303a14;
+    color: #d1f65b;
+}
+#AddButton:pressed {
+    background: #3f4d17;
+    color: #c6f432;
+}
+#AddButton:disabled {
+    background: #1c1c1d;
+    color: #545455;
 }

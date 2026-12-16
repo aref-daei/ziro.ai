@@ -1,29 +1,29 @@
-QFrame#InspectorRow {
-    background-color: #3E3F3E;
+QFrame#FileRow {
+    background-color: #1c1c1d;
     border-radius: 10px;
     border: 2px solid transparent;
 }
 
-QFrame#InspectorRow[active="true"] {
-    border: 2px solid #54C750;
+QFrame#FileRow:hover {
+    background-color: #262627;
 }
 
-#InspectorLabel {
-    color: #dddddd;
+QFrame#FileRow[active="true"] {
+    background-color: #1c1c1d;
+    border: 2px solid #c6f432;
+}
+
+QFrame#FileRow[active="true"]:hover {
+    background-color: #262627;
+    border: 2px solid #d1f65b;
+}
+
+#FileName {
+    color: #ffffff;
     font-size: 13px;
 }
 
-#InspectorCheckbox {
-    background-color: transparent;
-    border: 2px solid #54C750;
-    border-radius: 6px;
-}
-
-#InspectorCheckbox:checked {
-    background-color: #54C750;
-    border: none;
-}
-
+/* Remove button: no background, subtle hover */
 #FileRemoveButton {
     background-color: transparent;
     border: none;
@@ -31,14 +31,14 @@ QFrame#InspectorRow[active="true"] {
 }
 
 #FileRemoveButton:hover {
-    background-color: #4a4a4a;
+    background-color: #414142;
+}
+
+#FileRemoveButton:pressed {
+    background-color: #545455;
 }
 
 #SidebarScrollArea {
     background-color: transparent;
     border: none;
-}
-
-#ListContainer {
-    background-color: transparent;
 }
